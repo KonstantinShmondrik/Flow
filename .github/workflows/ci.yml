@@ -18,6 +18,14 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v5
 
+      - name: Select Xcode 26.2
+        run: sudo xcode-select --switch /Applications/Xcode_26.2.app/Contents/Developer
+
+      - name: Verify Xcode and available simulators
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available
+
       - name: Build and test Flow
         run: >-
           xcodebuild test
