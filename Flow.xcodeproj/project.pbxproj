@@ -21,6 +21,12 @@
 		A1000000000000000000000C /* LocalRepositories.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* LocalRepositories.swift */; };
 		A1000000000000000000000D /* SwiftDataLocalRepositories.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* SwiftDataLocalRepositories.swift */; };
 		A1000000000000000000000E /* RepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* RepositoryTests.swift */; };
+		A1000000000000000000000F /* TaskOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* TaskOperations.swift */; };
+		A10000000000000000000010 /* ProjectOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* ProjectOperations.swift */; };
+		A10000000000000000000011 /* TimeBlockOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* TimeBlockOperations.swift */; };
+		A10000000000000000000012 /* ApplicationOperationsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* ApplicationOperationsTests.swift */; };
+		A10000000000000000000013 /* DailyPlanOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001B /* DailyPlanOperations.swift */; };
+		A10000000000000000000014 /* DailyPlanOperationsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* DailyPlanOperationsTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -50,6 +56,12 @@
 		A20000000000000000000014 /* LocalRepositories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalRepositories.swift; sourceTree = "<group>"; };
 		A20000000000000000000015 /* SwiftDataLocalRepositories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftDataLocalRepositories.swift; sourceTree = "<group>"; };
 		A20000000000000000000016 /* RepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RepositoryTests.swift; sourceTree = "<group>"; };
+		A20000000000000000000017 /* TaskOperations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskOperations.swift; sourceTree = "<group>"; };
+		A20000000000000000000018 /* ProjectOperations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectOperations.swift; sourceTree = "<group>"; };
+		A20000000000000000000019 /* TimeBlockOperations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeBlockOperations.swift; sourceTree = "<group>"; };
+		A2000000000000000000001A /* ApplicationOperationsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationOperationsTests.swift; sourceTree = "<group>"; };
+		A2000000000000000000001B /* DailyPlanOperations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPlanOperations.swift; sourceTree = "<group>"; };
+		A2000000000000000000001C /* DailyPlanOperationsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPlanOperationsTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -108,6 +120,7 @@
 		A40000000000000000000005 /* Application */ = {
 			isa = PBXGroup;
 			children = (
+				A40000000000000000000015 /* Operations */,
 				A40000000000000000000014 /* Repositories */,
 			);
 			path = Application;
@@ -163,6 +176,8 @@
 				A20000000000000000000011 /* DomainModelTests.swift */,
 				A20000000000000000000013 /* PersistenceTests.swift */,
 				A20000000000000000000016 /* RepositoryTests.swift */,
+				A2000000000000000000001A /* ApplicationOperationsTests.swift */,
+				A2000000000000000000001C /* DailyPlanOperationsTests.swift */,
 			);
 			path = FlowTests;
 			sourceTree = "<group>";
@@ -182,6 +197,17 @@
 				A20000000000000000000014 /* LocalRepositories.swift */,
 			);
 			path = Repositories;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000015 /* Operations */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000017 /* TaskOperations.swift */,
+				A20000000000000000000018 /* ProjectOperations.swift */,
+				A20000000000000000000019 /* TimeBlockOperations.swift */,
+				A2000000000000000000001B /* DailyPlanOperations.swift */,
+			);
+			path = Operations;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -285,6 +311,10 @@
 				A1000000000000000000000A /* FlowPersistence.swift in Sources */,
 				A1000000000000000000000C /* LocalRepositories.swift in Sources */,
 				A1000000000000000000000D /* SwiftDataLocalRepositories.swift in Sources */,
+				A1000000000000000000000F /* TaskOperations.swift in Sources */,
+				A10000000000000000000010 /* ProjectOperations.swift in Sources */,
+				A10000000000000000000011 /* TimeBlockOperations.swift in Sources */,
+				A10000000000000000000013 /* DailyPlanOperations.swift in Sources */,
 			);
 		};
 		A30000000000000000000005 /* Sources */ = {
@@ -294,6 +324,8 @@
 				A10000000000000000000009 /* DomainModelTests.swift in Sources */,
 				A1000000000000000000000B /* PersistenceTests.swift in Sources */,
 				A1000000000000000000000E /* RepositoryTests.swift in Sources */,
+				A10000000000000000000012 /* ApplicationOperationsTests.swift in Sources */,
+				A10000000000000000000014 /* DailyPlanOperationsTests.swift in Sources */,
 			);
 		};
 /* End PBXSourcesBuildPhase section */
