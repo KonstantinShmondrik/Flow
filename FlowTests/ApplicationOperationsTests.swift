@@ -163,6 +163,46 @@ import Testing
     #expect(try await operations.timeBlocks(for: task.id).isEmpty)
 }
 
+@Test func schedulingPolicyDoesNotPreventManualTimeBlockChanges() async throws {
+    let container = try FlowPersistence.makeContainer(isStoredInMemoryOnly: true)
+    let repository = SwiftDataLocalRepositories(modelContainer: container)
+    let taskOperations = TaskOperations(repository: repository)
+    let timeBlockOperations = TimeBlockOperations(repository: repository)
+    let dueDate = try CalendarDate(year: 2026, month: 11, day: 30)
+    let taskWithDueDate = try await taskOperations.createTask(
+        title: "Prepare the appointment",
+        dueDate: dueDate
+    )
+
+    #expect(taskWithDueDate.schedulingPolicy == .flexible)
+    #expect(try await timeBlockOperations.timeBlocks(for: taskWithDueDate.id).isEmpty)
+
+    let fixedTask = try await taskOperations.createTask(
+        title: "Dentist appointment",
+        schedulingPolicy: .fixed
+    )
+    let originalInterval = try ScheduledInterval(
+        start: Date(timeIntervalSince1970: 1_000),
+        end: Date(timeIntervalSince1970: 2_000)
+    )
+    let timeBlock = try await timeBlockOperations.createTimeBlock(
+        taskID: fixedTask.id,
+        interval: originalInterval
+    )
+    let movedInterval = try ScheduledInterval(
+        start: Date(timeIntervalSince1970: 3_000),
+        end: Date(timeIntervalSince1970: 4_000)
+    )
+    var movedTimeBlock = timeBlock
+    movedTimeBlock.interval = movedInterval
+
+    try await timeBlockOperations.updateTimeBlock(movedTimeBlock)
+
+    #expect(try await taskOperations.task(for: fixedTask.id)?.schedulingPolicy == .fixed)
+    #expect(try await timeBlockOperations.timeBlocks(for: fixedTask.id) == [movedTimeBlock])
+    #expect(try await timeBlockOperations.timeBlocks(for: fixedTask.id).first?.interval == movedInterval)
+}
+
 @Test func timeBlockUpdateDoesNotCreateOrReassignBlocks() async throws {
     let container = try FlowPersistence.makeContainer(isStoredInMemoryOnly: true)
     let repository = SwiftDataLocalRepositories(modelContainer: container)
