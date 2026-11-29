@@ -2,11 +2,31 @@ import SwiftUI
 
 @main
 struct FlowApp: App {
-    var body: some Scene {
-        WindowGroup {
-            RootTabView()
+    @State private var startupState: StartupState
+
+    init() {
+        do {
+            _startupState = State(initialValue: .ready(try FlowDependencies()))
+        } catch {
+            _startupState = State(initialValue: .failed(error.localizedDescription))
         }
     }
+
+    var body: some Scene {
+        WindowGroup {
+            switch startupState {
+            case .ready:
+                RootTabView()
+            case let .failed(message):
+                StartupFailureView(message: message)
+            }
+        }
+    }
+}
+
+private enum StartupState {
+    case ready(FlowDependencies)
+    case failed(String)
 }
 
 private struct RootTabView: View {
@@ -68,5 +88,32 @@ private struct PlaceholderDestinationView: View {
         }
         .padding(FlowSpacing.pageInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+private struct StartupFailureView: View {
+    let message: String
+
+    var body: some View {
+        VStack(spacing: FlowSpacing.small) {
+            Image(systemName: "exclamationmark.triangle")
+                .font(.largeTitle)
+                .accessibilityHidden(true)
+
+            Text("Flow could not start")
+                .font(FlowTypography.screenTitle)
+                .accessibilityAddTraits(.isHeader)
+
+            Text("Local data could not be initialized.")
+                .font(FlowTypography.body)
+
+            Text(message)
+                .font(.footnote)
+                .textSelection(.enabled)
+        }
+        .foregroundStyle(FlowColors.primaryText)
+        .padding(FlowSpacing.pageInset)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(FlowColors.background.ignoresSafeArea())
     }
 }
