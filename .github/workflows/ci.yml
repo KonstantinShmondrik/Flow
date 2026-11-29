@@ -26,10 +26,30 @@ jobs:
           xcodebuild -version
           xcrun simctl list devices available
 
+      - name: Install SwiftLint 0.65.1
+        run: |
+          archive="$RUNNER_TEMP/SwiftLintBinary.artifactbundle.zip"
+          curl --fail --location --silent --show-error \
+            "https://github.com/realm/SwiftLint/releases/download/0.65.1/SwiftLintBinary.artifactbundle.zip" \
+            --output "$archive"
+          echo "c3a1d77647ca18c1b7e9be7dbc6cd4490d26422f28814b76370244ff61970869  $archive" | shasum -a 256 --check
+          ditto -x -k "$archive" "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/SwiftLintBinary.artifactbundle/macos" >> "$GITHUB_PATH"
+          swiftlint version
+
+      - name: Lint Swift source
+        run: swiftlint lint --no-cache --reporter github-actions-logging
+
       - name: Build and test Flow
-        run: >-
-          xcodebuild test
-          -project Flow.xcodeproj
-          -scheme Flow
-          -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2'
-          CODE_SIGNING_ALLOWED=NO
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Flow.xcodeproj \
+            -scheme Flow \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2' \
+            -derivedDataPath "$RUNNER_TEMP/FlowDerivedData" \
+            -verbose \
+            CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/xcodebuild.log"
+
+      - name: Analyze Swift imports
+        run: swiftlint analyze --compiler-log-path "$RUNNER_TEMP/xcodebuild.log" --reporter github-actions-logging
