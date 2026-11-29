@@ -215,7 +215,8 @@ Primary entities:
 - Task
 - Project
 - TimeBlock
-- UserPreferences
+
+`UserPreferences` remains a planned product/domain concept, but is deferred beyond Phase 2 and is not part of its implementation scope.
 
 The domain layer must remain independent from SwiftData and SwiftUI.
 
