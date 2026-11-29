@@ -34,8 +34,9 @@ jobs:
             --output "$archive"
           echo "c3a1d77647ca18c1b7e9be7dbc6cd4490d26422f28814b76370244ff61970869  $archive" | shasum -a 256 --check
           ditto -x -k "$archive" "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/SwiftLintBinary.artifactbundle/macos" >> "$GITHUB_PATH"
-          swiftlint version
+          swiftlint_bin="$RUNNER_TEMP/SwiftLintBinary.artifactbundle/macos/swiftlint"
+          echo "$(dirname "$swiftlint_bin")" >> "$GITHUB_PATH"
+          "$swiftlint_bin" version
 
       - name: Lint Swift source
         run: swiftlint lint --no-cache --reporter github-actions-logging
