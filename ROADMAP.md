@@ -53,7 +53,7 @@ Deliverables:
 
 ## Phase 2 — Local Domain
 
-Status: In Progress
+Status: Completed
 
 Goal:
 
