@@ -27,6 +27,8 @@
 		A10000000000000000000012 /* ApplicationOperationsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* ApplicationOperationsTests.swift */; };
 		A10000000000000000000013 /* DailyPlanOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001B /* DailyPlanOperations.swift */; };
 		A10000000000000000000014 /* DailyPlanOperationsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* DailyPlanOperationsTests.swift */; };
+		A10000000000000000000015 /* FlowDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001D /* FlowDependencies.swift */; };
+		A10000000000000000000016 /* FlowDependenciesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001E /* FlowDependenciesTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -62,6 +64,8 @@
 		A2000000000000000000001A /* ApplicationOperationsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationOperationsTests.swift; sourceTree = "<group>"; };
 		A2000000000000000000001B /* DailyPlanOperations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPlanOperations.swift; sourceTree = "<group>"; };
 		A2000000000000000000001C /* DailyPlanOperationsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPlanOperationsTests.swift; sourceTree = "<group>"; };
+		A2000000000000000000001D /* FlowDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowDependencies.swift; sourceTree = "<group>"; };
+		A2000000000000000000001E /* FlowDependenciesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowDependenciesTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -105,6 +109,7 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000001 /* FlowApp.swift */,
+				A2000000000000000000001D /* FlowDependencies.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -178,6 +183,7 @@
 				A20000000000000000000016 /* RepositoryTests.swift */,
 				A2000000000000000000001A /* ApplicationOperationsTests.swift */,
 				A2000000000000000000001C /* DailyPlanOperationsTests.swift */,
+				A2000000000000000000001E /* FlowDependenciesTests.swift */,
 			);
 			path = FlowTests;
 			sourceTree = "<group>";
@@ -302,6 +308,7 @@
 			isa = PBXSourcesBuildPhase;
 			files = (
 				A10000000000000000000001 /* FlowApp.swift in Sources */,
+				A10000000000000000000015 /* FlowDependencies.swift in Sources */,
 				A10000000000000000000002 /* TodayView.swift in Sources */,
 				A10000000000000000000003 /* FlowDesignTokens.swift in Sources */,
 				A10000000000000000000005 /* CalendarDate.swift in Sources */,
@@ -326,6 +333,7 @@
 				A1000000000000000000000E /* RepositoryTests.swift in Sources */,
 				A10000000000000000000012 /* ApplicationOperationsTests.swift in Sources */,
 				A10000000000000000000014 /* DailyPlanOperationsTests.swift in Sources */,
+				A10000000000000000000016 /* FlowDependenciesTests.swift in Sources */,
 			);
 		};
 /* End PBXSourcesBuildPhase section */
