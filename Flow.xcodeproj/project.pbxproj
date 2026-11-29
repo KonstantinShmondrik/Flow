@@ -31,6 +31,36 @@
 		A10000000000000000000016 /* FlowDependenciesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001E /* FlowDependenciesTests.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXBuildToolPlugin section */
+		A11000000000000000000001 /* SwiftLintBuildToolPlugin */ = {
+			isa = PBXBuildToolPlugin;
+			pluginRef = A12000000000000000000001 /* SwiftLintBuildToolPlugin */;
+		};
+		A11000000000000000000002 /* SwiftLintBuildToolPlugin */ = {
+			isa = PBXBuildToolPlugin;
+			pluginRef = A12000000000000000000001 /* SwiftLintBuildToolPlugin */;
+		};
+/* End PBXBuildToolPlugin section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A13000000000000000000001 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SimplyDanny/SwiftLintPlugins";
+			requirement = {
+				kind = exactVersion;
+				version = 0.65.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A12000000000000000000001 /* SwiftLintBuildToolPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A13000000000000000000001 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
+			productName = "plugin:SwiftLintBuildToolPlugin";
+		};
+/* End XCSwiftPackageProductDependency section */
+
 /* Begin PBXContainerItemProxy section */
 		A90000000000000000000001 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -227,7 +257,13 @@
 				A30000000000000000000001 /* Frameworks */,
 				A30000000000000000000003 /* Resources */,
 			);
+			buildToolPlugins = (
+				A11000000000000000000001 /* SwiftLintBuildToolPlugin */,
+			);
 			buildRules = (
+			);
+			dependencies = (
+				A14000000000000000000001 /* SwiftLintBuildToolPlugin dependency */,
 			);
 			name = Flow;
 			productName = Flow;
@@ -242,10 +278,14 @@
 				A30000000000000000000004 /* Frameworks */,
 				A30000000000000000000006 /* Resources */,
 			);
+			buildToolPlugins = (
+				A11000000000000000000002 /* SwiftLintBuildToolPlugin */,
+			);
 			buildRules = (
 			);
 			dependencies = (
 				A90000000000000000000002 /* PBXTargetDependency */,
+				A14000000000000000000002 /* SwiftLintBuildToolPlugin dependency */,
 			);
 			name = FlowTests;
 			productName = FlowTests;
@@ -286,6 +326,9 @@
 			targets = (
 				A50000000000000000000001 /* Flow */,
 				A50000000000000000000002 /* FlowTests */,
+			);
+			packageReferences = (
+				A13000000000000000000001 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */,
 			);
 		};
 /* End PBXProject section */
@@ -339,6 +382,14 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		A14000000000000000000001 /* SwiftLintBuildToolPlugin dependency */ = {
+			isa = PBXTargetDependency;
+			productRef = A12000000000000000000001 /* SwiftLintBuildToolPlugin */;
+		};
+		A14000000000000000000002 /* SwiftLintBuildToolPlugin dependency */ = {
+			isa = PBXTargetDependency;
+			productRef = A12000000000000000000001 /* SwiftLintBuildToolPlugin */;
+		};
 		A90000000000000000000002 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = A50000000000000000000001 /* Flow */;

@@ -1,0 +1,107 @@
+included:
+  - Flow
+  - FlowTests
+
+excluded:
+  - .build
+  - build
+  - DerivedData
+  - SourcePackages/checkouts
+  - Pods
+  - Carthage
+  - Flow/Generated
+  - FlowTests/Generated
+  - "**/*.generated.swift"
+
+check_for_updates: false
+
+line_length:
+  warning: 120
+  error: 160
+  ignores_comments: true
+  ignores_urls: true
+
+file_length:
+  warning: 400
+  error: 600
+  ignore_comment_only_lines: true
+
+type_body_length:
+  warning: 250
+  error: 350
+
+function_body_length:
+  warning: 60
+  error: 100
+
+function_parameter_count:
+  warning: 8
+  error: 10
+  ignores_default_parameters: true
+
+cyclomatic_complexity:
+  warning: 10
+  error: 20
+
+nesting:
+  type_level:
+    warning: 3
+    error: 5
+  function_level:
+    warning: 5
+    error: 8
+
+identifier_name:
+  min_length:
+    warning: 2
+    error: 1
+  max_length:
+    warning: 40
+    error: 60
+  excluded:
+    - id
+
+type_name:
+  min_length:
+    warning: 3
+    error: 2
+  max_length:
+    warning: 40
+    error: 60
+
+force_cast:
+  severity: error
+
+force_try:
+  severity: error
+
+opt_in_rules:
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - modifier_order
+analyzer_rules:
+  - unused_import
+
+force_unwrapping:
+  severity: error
+
+implicitly_unwrapped_optional:
+  severity: error
+
+modifier_order:
+  severity: warning
+
+unused_import:
+  severity: warning
+
+custom_rules:
+  no_debug_print_calls:
+    name: "No debug print calls in app source"
+    regex: '\b(?:print|debugPrint)\s*\('
+    excluded_match_kinds:
+      - comment
+      - doccomment
+      - string
+    included: 'Flow/.*\.swift$'
+    message: "Remove debug print output from application source."
+    severity: warning
