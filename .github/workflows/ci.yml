@@ -50,6 +50,7 @@ jobs:
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2' \
             -derivedDataPath "$RUNNER_TEMP/FlowDerivedData" \
             -verbose \
+            -skipPackagePluginValidation \
             CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/xcodebuild.log"
 
       - name: Analyze Swift imports
