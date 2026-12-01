@@ -78,6 +78,30 @@ import Testing
     #expect(proposal.originalConflicts.first?.overlap == expectedOverlap)
 }
 
+@Test func planningEnginePreservesBlocksOutsidePlanningPeriodInProposal() throws {
+    let periodStart = try utcDate(year: 2026, month: 11, day: 17, hour: 9)
+    let periodEnd = try utcDate(year: 2026, month: 11, day: 17, hour: 10)
+    let task = Task(title: "Previously scheduled", schedulingPolicy: .flexible)
+    let outsideBlock = TimeBlock(taskID: task.id, interval: try interval(
+        utcDate(year: 2026, month: 11, day: 17, hour: 7),
+        utcDate(year: 2026, month: 11, day: 17, hour: 8)
+    ))
+
+    let proposal = try PlanningEngine().plan(input(
+        period: interval(periodStart, periodEnd),
+        available: [interval(periodStart, periodEnd)],
+        tasks: [task],
+        blocks: [outsideBlock]
+    ))
+
+    #expect(proposal.preservedTimeBlocksOutsidePlanningPeriod == [outsideBlock])
+    #expect(proposal.retainedTimeBlocks.isEmpty)
+    #expect(proposal.movedTimeBlocks.isEmpty)
+    #expect(proposal.replacedTimeBlocks.isEmpty)
+    #expect(proposal.newTimeBlocks.isEmpty)
+    #expect(proposal.unscheduledTasks == [.init(taskID: task.id, reason: .missingEstimatedDuration)])
+}
+
 @Test func planningEnginePreservesBlocksWhenBoundaryPreventsConsolidation() throws {
     let periodStart = try utcDate(year: 2026, month: 11, day: 17, hour: 0)
     let periodEnd = try utcDate(year: 2026, month: 11, day: 17, hour: 4)
@@ -105,6 +129,9 @@ import Testing
     #expect(proposal.retainedTimeBlocks.count == 2)
     #expect(proposal.retainedTimeBlocks.contains(crossingBlock))
     #expect(proposal.retainedTimeBlocks.contains(inPeriodBlock))
+    #expect(proposal.retainedTimeBlocks.first(where: { $0.id == crossingBlock.id })?.interval == crossingBlock.interval)
+    #expect(proposal.retainedTimeBlocks.first(where: { $0.id == inPeriodBlock.id })?.interval == inPeriodBlock.interval)
+    #expect(proposal.movedTimeBlocks.isEmpty)
     #expect(proposal.replacedTimeBlocks.isEmpty)
     #expect(proposal.newTimeBlocks.isEmpty)
     #expect(proposal.unscheduledTasks == [UnscheduledTask(
@@ -184,8 +211,14 @@ import Testing
         available: [period],
         tasks: [nilPriorityTask, lowTask, normalTask, highLaterDue, highEarlierDue]
     ))
+    let reversedProposal = try PlanningEngine().plan(input(
+        period: period,
+        available: [period],
+        tasks: [highEarlierDue, highLaterDue, normalTask, lowTask, nilPriorityTask]
+    ))
     let starts = Dictionary(uniqueKeysWithValues: proposal.newTimeBlocks.map { ($0.taskID, $0.interval.start) })
 
+    #expect(reversedProposal == proposal)
     #expect(starts[highEarlierDue.id] == start)
     #expect(starts[highLaterDue.id] == start.addingTimeInterval(3_600))
     #expect(starts[normalTask.id] == start.addingTimeInterval(7_200))
@@ -263,6 +296,12 @@ import Testing
         tasks: [low, high],
         blocks: [lowBlock, highBlock]
     ))
+    let reversedProposal = try PlanningEngine().plan(input(
+        period: interval(dayStart, dayEnd),
+        available: [interval(dayStart, dayEnd)],
+        tasks: [high, low],
+        blocks: [highBlock, lowBlock]
+    ))
 
     let expectedMove = MovedTimeBlock(
         id: lowBlock.id,
@@ -274,6 +313,7 @@ import Testing
         )
     )
     #expect(proposal.movedTimeBlocks == [expectedMove])
+    #expect(reversedProposal == proposal)
     #expect(proposal.originalConflicts.count == 1)
     #expect(proposal.remainingConflicts.isEmpty)
 }
@@ -305,8 +345,69 @@ import Testing
     #expect(proposal.remainingConflicts == proposal.originalConflicts)
     #expect(proposal.unscheduledTasks == [UnscheduledTask(
         taskID: second.id,
-        reason: .existingConflictCouldNotBeResolved
+        reason: .insufficientAvailableTime
     )])
+}
+
+@Test func planningEngineKeepsMissingDurationReasonForConflictingBlock() throws {
+    let start = try utcDate(year: 2026, month: 11, day: 17, hour: 9)
+    let end = try utcDate(year: 2026, month: 11, day: 17, hour: 11)
+    let high = Task(id: TaskID(rawValue: uuid(1)), title: "High", priority: .high)
+    let low = Task(id: TaskID(rawValue: uuid(2)), title: "No estimate", priority: .low)
+    let highBlock = TimeBlock(taskID: high.id, interval: try interval(
+        start,
+        utcDate(year: 2026, month: 11, day: 17, hour: 10)
+    ))
+    let lowBlock = TimeBlock(taskID: low.id, interval: try interval(
+        utcDate(year: 2026, month: 11, day: 17, hour: 9, minute: 30),
+        utcDate(year: 2026, month: 11, day: 17, hour: 10, minute: 30)
+    ))
+    let period = try interval(start, end)
+    let proposal = try PlanningEngine().plan(input(
+        period: period,
+        available: [period],
+        tasks: [high, low],
+        blocks: [highBlock, lowBlock]
+    ))
+
+    #expect(proposal.unscheduledTasks == [UnscheduledTask(
+        taskID: low.id,
+        reason: .missingEstimatedDuration
+    )])
+    #expect(proposal.remainingConflicts.count == 1)
+}
+
+@Test func planningEngineKeepsDeadlineReasonForConflictingBlock() throws {
+    let start = try utcDate(year: 2026, month: 11, day: 17, hour: 9)
+    let end = try utcDate(year: 2026, month: 11, day: 17, hour: 11)
+    let high = Task(id: TaskID(rawValue: uuid(1)), title: "High", priority: .high)
+    let low = Task(
+        id: TaskID(rawValue: uuid(2)), title: "Past deadline",
+        dueDate: try CalendarDate(year: 2026, month: 11, day: 16),
+        priority: .low,
+        estimatedDuration: .seconds(3_600)
+    )
+    let highBlock = TimeBlock(taskID: high.id, interval: try interval(
+        start,
+        utcDate(year: 2026, month: 11, day: 17, hour: 10)
+    ))
+    let lowBlock = TimeBlock(taskID: low.id, interval: try interval(
+        utcDate(year: 2026, month: 11, day: 17, hour: 9, minute: 30),
+        utcDate(year: 2026, month: 11, day: 17, hour: 10, minute: 30)
+    ))
+    let period = try interval(start, end)
+    let proposal = try PlanningEngine().plan(input(
+        period: period,
+        available: [period],
+        tasks: [high, low],
+        blocks: [highBlock, lowBlock]
+    ))
+
+    #expect(proposal.unscheduledTasks == [UnscheduledTask(
+        taskID: low.id,
+        reason: .deadlineCannotBeMet
+    )])
+    #expect(proposal.remainingConflicts.count == 1)
 }
 
 @Test func planningEngineConsolidatesMultipleExistingBlocksAndListsReplacedIDs() throws {

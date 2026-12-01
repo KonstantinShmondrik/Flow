@@ -28,18 +28,19 @@ struct PlanningEngine: Sendable {
 
         for task in flexibleTasks {
             let existingBlocks = (blocksByTask[task.id] ?? [])
+                .filter { PlanningDateMath.intersection($0.interval, input.planningPeriod) != nil }
                 .sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
             process(
                 task,
                 existingBlocks: existingBlocks,
                 input: input,
-                originalConflicts: originalConflicts,
                 state: &state
             )
         }
 
         return PlanProposal(
             retainedTimeBlocks: state.retainedBlocks.sorted(by: blockPrecedes),
+            preservedTimeBlocksOutsidePlanningPeriod: state.preservedOutsideBlocks.sorted(by: blockPrecedes),
             movedTimeBlocks: state.movedBlocks.sorted {
                 $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
             },
@@ -66,6 +67,7 @@ private enum PlacementResult {
 private struct PlanningState {
     var freeIntervals: [ScheduledInterval]
     var retainedBlocks: [TimeBlock]
+    var preservedOutsideBlocks: [TimeBlock] = []
     var movedBlocks: [MovedTimeBlock] = []
     var replacedBlocks: [TimeBlockID] = []
     var newBlocks: [ProposedTimeBlock] = []
@@ -83,15 +85,20 @@ private extension PlanningEngine {
             PlanningDateMath.crossesPeriodBoundary(block.interval, period: input.planningPeriod)
                 ? block.taskID : nil
         })
+        let outsideBlocks = input.timeBlocks.filter { block in
+            PlanningDateMath.intersection(block.interval, input.planningPeriod) == nil
+        }
         let preservedBlocks = input.timeBlocks.filter { block in
             guard let task = taskByID[block.taskID] else { return false }
-            return task.isCompleted || task.schedulingPolicy == .fixed || boundaryTaskIDs.contains(block.taskID)
+            return (task.isCompleted || task.schedulingPolicy == .fixed || boundaryTaskIDs.contains(block.taskID))
+                && PlanningDateMath.intersection(block.interval, input.planningPeriod) != nil
         }
         var state = PlanningState(
             freeIntervals: subtract(
                 preservedBlocks.map(\.interval), from: availableWindows, within: input.planningPeriod
             ),
-            retainedBlocks: preservedBlocks
+            retainedBlocks: preservedBlocks,
+            preservedOutsideBlocks: outsideBlocks
         )
 
         for task in input.tasks
@@ -113,7 +120,6 @@ private extension PlanningEngine {
         _ task: Task,
         existingBlocks: [TimeBlock],
         input: PlanningInput,
-        originalConflicts: [PlanningConflict],
         state: inout PlanningState
     ) {
         if existingBlocks.count == 1, let existing = existingBlocks.first,
@@ -151,15 +157,10 @@ private extension PlanningEngine {
         case let .placed(interval):
             addPlacement(interval, for: task, replacing: existingBlocks, state: &state, period: input.planningPeriod)
         case let .unavailable(reason):
-            let unresolvedConflict = existingBlocks.contains { block in
-                originalConflicts.contains { conflict in
-                    conflict.firstBlock == .existing(block.id) || conflict.secondBlock == .existing(block.id)
-                }
-            }
             preserve(
                 existingBlocks,
                 for: task,
-                reason: unresolvedConflict ? .existingConflictCouldNotBeResolved : reason,
+                reason: reason,
                 state: &state,
                 period: input.planningPeriod
             )

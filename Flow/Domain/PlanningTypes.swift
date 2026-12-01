@@ -36,7 +36,6 @@ enum UnscheduledReason: Equatable, Sendable {
     case invalidEstimatedDuration
     case insufficientAvailableTime
     case deadlineCannotBeMet
-    case existingConflictCouldNotBeResolved
     case existingBlockCrossesPlanningPeriod
 }
 
@@ -47,6 +46,8 @@ struct UnscheduledTask: Equatable, Sendable {
 
 struct PlanProposal: Equatable, Sendable {
     let retainedTimeBlocks: [TimeBlock]
+    /// Blocks outside the planning period. Applying the proposal must preserve these unchanged.
+    let preservedTimeBlocksOutsidePlanningPeriod: [TimeBlock]
     let movedTimeBlocks: [MovedTimeBlock]
     let replacedTimeBlocks: [TimeBlockID]
     let newTimeBlocks: [ProposedTimeBlock]
