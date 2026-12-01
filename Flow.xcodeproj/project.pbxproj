@@ -29,6 +29,10 @@
 		A10000000000000000000014 /* DailyPlanOperationsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* DailyPlanOperationsTests.swift */; };
 		A10000000000000000000015 /* FlowDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001D /* FlowDependencies.swift */; };
 		A10000000000000000000016 /* FlowDependenciesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001E /* FlowDependenciesTests.swift */; };
+		A10000000000000000000017 /* PlanningEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001F /* PlanningEngine.swift */; };
+		A10000000000000000000018 /* PlanningEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* PlanningEngineTests.swift */; };
+		A10000000000000000000019 /* PlanningTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000021 /* PlanningTypes.swift */; };
+		A1000000000000000000001A /* PlanningDateMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* PlanningDateMath.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXBuildToolPlugin section */
@@ -96,6 +100,10 @@
 		A2000000000000000000001C /* DailyPlanOperationsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPlanOperationsTests.swift; sourceTree = "<group>"; };
 		A2000000000000000000001D /* FlowDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowDependencies.swift; sourceTree = "<group>"; };
 		A2000000000000000000001E /* FlowDependenciesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowDependenciesTests.swift; sourceTree = "<group>"; };
+		A2000000000000000000001F /* PlanningEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanningEngine.swift; sourceTree = "<group>"; };
+		A20000000000000000000020 /* PlanningEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanningEngineTests.swift; sourceTree = "<group>"; };
+		A20000000000000000000021 /* PlanningTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanningTypes.swift; sourceTree = "<group>"; };
+		A20000000000000000000022 /* PlanningDateMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanningDateMath.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -164,6 +172,9 @@
 		A40000000000000000000006 /* Domain */ = {
 			isa = PBXGroup;
 			children = (
+				A2000000000000000000001F /* PlanningEngine.swift */,
+				A20000000000000000000021 /* PlanningTypes.swift */,
+				A20000000000000000000022 /* PlanningDateMath.swift */,
 				A20000000000000000000007 /* CalendarDate.swift */,
 				A20000000000000000000008 /* Task.swift */,
 				A20000000000000000000009 /* Project.swift */,
@@ -207,6 +218,7 @@
 		A40000000000000000000012 /* FlowTests */ = {
 			isa = PBXGroup;
 			children = (
+				A20000000000000000000020 /* PlanningEngineTests.swift */,
 				A20000000000000000000005 /* FlowSmokeTests.swift */,
 				A20000000000000000000011 /* DomainModelTests.swift */,
 				A20000000000000000000013 /* PersistenceTests.swift */,
@@ -365,6 +377,9 @@
 				A10000000000000000000010 /* ProjectOperations.swift in Sources */,
 				A10000000000000000000011 /* TimeBlockOperations.swift in Sources */,
 				A10000000000000000000013 /* DailyPlanOperations.swift in Sources */,
+				A10000000000000000000017 /* PlanningEngine.swift in Sources */,
+				A10000000000000000000019 /* PlanningTypes.swift in Sources */,
+				A1000000000000000000001A /* PlanningDateMath.swift in Sources */,
 			);
 		};
 		A30000000000000000000005 /* Sources */ = {
@@ -377,6 +392,7 @@
 				A10000000000000000000012 /* ApplicationOperationsTests.swift in Sources */,
 				A10000000000000000000014 /* DailyPlanOperationsTests.swift in Sources */,
 				A10000000000000000000016 /* FlowDependenciesTests.swift in Sources */,
+				A10000000000000000000018 /* PlanningEngineTests.swift in Sources */,
 			);
 		};
 /* End PBXSourcesBuildPhase section */
