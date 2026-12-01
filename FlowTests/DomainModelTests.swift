@@ -73,8 +73,10 @@ import Testing
         end: Date(timeIntervalSince1970: 400)
     )
 
+    // swiftlint:disable line_length
     #expect(TimeBlock(id: firstID, taskID: taskID, interval: firstInterval) == TimeBlock(id: firstID, taskID: taskID, interval: secondInterval))
     #expect(TimeBlock(id: firstID, taskID: taskID, interval: firstInterval) != TimeBlock(id: differentID, taskID: taskID, interval: firstInterval))
+    // swiftlint:enable line_length
 }
 
 @Test func timeBlockIntervalCanChangeWithoutChangingIdentityOrTask() throws {
