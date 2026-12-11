@@ -1,12 +1,12 @@
 # Flow
 
-AI-assisted personal planner for iOS.
+iOS personal planning app in development, with AI-assisted capabilities planned for a later phase.
 
-Flow helps users turn tasks, intentions, and constraints into a realistic daily plan — and adapt that plan when reality changes.
+Flow is being developed to help users turn tasks, intentions, and constraints into a realistic daily plan — and adapt that plan when reality changes.
 
 ## Project Status
 
-🚧 Early development — Phase 2: Local Domain
+🚧 Early development — Phase 3: Planning Engine
 
 ## Vision
 
