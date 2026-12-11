@@ -273,15 +273,17 @@ private extension SwiftDataLocalRepositories {
         tasks: [UUID: TaskPersistenceModel],
         persisted: [UUID: TimeBlockPersistenceModel]
     ) throws -> [TimeBlockPersistenceModel] {
-        try batch.insertedTimeBlocks.map { timeBlock in
+        var insertions: [TimeBlockPersistenceModel] = []
+        for timeBlock in batch.insertedTimeBlocks {
             guard isWithinPlanningPeriod(timeBlock.interval, batch.planningPeriod),
                   persisted[timeBlock.id.rawValue] == nil,
                   let task = tasks[timeBlock.taskID.rawValue]
             else {
                 throw RepositoryError.invalidScheduleChange
             }
-            return try TimeBlockPersistenceModel(timeBlock: timeBlock, task: task)
+            insertions.append(try TimeBlockPersistenceModel(timeBlock: timeBlock, task: task))
         }
+        return insertions
     }
 
     func stageScheduleChanges(_ changes: PreparedScheduleChanges) {
