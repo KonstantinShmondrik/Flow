@@ -81,6 +81,8 @@ Deliverables:
 
 ## Phase 3 — Planning Engine
 
+Status: In Progress
+
 Goal:
 
 Build deterministic planning logic before introducing AI.
