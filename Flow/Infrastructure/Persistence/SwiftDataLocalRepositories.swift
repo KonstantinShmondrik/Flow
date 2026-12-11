@@ -16,6 +16,10 @@ actor SwiftDataLocalRepositories: TaskRepository, ProjectRepository {
         }
     }
 
+    func planningData() async throws -> PlanningRepositoryData {
+        try withRepositoryErrors(planningDataValue)
+    }
+
     func save(_ task: Task) async throws {
         try withRepositoryErrors {
             let project = try task.projectID.map { id in
@@ -82,6 +86,25 @@ actor SwiftDataLocalRepositories: TaskRepository, ProjectRepository {
         }
     }
 
+    func applyScheduleChanges(_ batch: ScheduleChangeBatch) async throws {
+        modelContext.autosaveEnabled = false
+        do {
+            try modelContext.transaction {
+                let prepared = try prepareScheduleChanges(batch)
+                stageScheduleChanges(prepared)
+            }
+        } catch let error as RepositoryError {
+            modelContext.rollback()
+            throw error
+        } catch is PersistenceMappingError {
+            modelContext.rollback()
+            throw RepositoryError.invalidStoredData
+        } catch {
+            modelContext.rollback()
+            throw RepositoryError.persistenceFailure
+        }
+    }
+
     func project(for id: ProjectID) async throws -> Project? {
         try withRepositoryErrors {
             try projectModel(for: id)?.domainValue
@@ -139,6 +162,16 @@ actor SwiftDataLocalRepositories: TaskRepository, ProjectRepository {
         return try modelContext.fetch(descriptor).first
     }
 
+    private func planningDataValue() throws -> PlanningRepositoryData {
+        let tasks = try modelContext.fetch(FetchDescriptor<TaskPersistenceModel>()).map { try $0.toDomain() }
+        let timeBlocks = try modelContext.fetch(FetchDescriptor<TimeBlockPersistenceModel>()).map { try $0.toDomain() }
+        return PlanningRepositoryData(tasks: tasks, timeBlocks: timeBlocks)
+    }
+
+    private func isWithinPlanningPeriod(_ interval: ScheduledInterval, _ period: ScheduledInterval) -> Bool {
+        period.start <= interval.start && interval.end <= period.end
+    }
+
     private func withRepositoryErrors<T>(_ operation: () throws -> T) throws -> T {
         do {
             return try operation()
@@ -152,5 +185,111 @@ actor SwiftDataLocalRepositories: TaskRepository, ProjectRepository {
             modelContext.rollback()
             throw RepositoryError.persistenceFailure
         }
+    }
+}
+
+private struct PreparedScheduleChanges {
+    let updates: [(TimeBlockPersistenceModel, ScheduledInterval)]
+    let deletions: [TimeBlockPersistenceModel]
+    let insertions: [TimeBlockPersistenceModel]
+}
+
+private extension SwiftDataLocalRepositories {
+    func prepareScheduleChanges(_ batch: ScheduleChangeBatch) throws -> PreparedScheduleChanges {
+        let currentData = try planningDataValue()
+        guard batch.expectedState.matches(currentData, planningPeriod: batch.planningPeriod) else {
+            throw RepositoryError.expectedPlanningStateMismatch
+        }
+
+        let tasks = try modelContext.fetch(FetchDescriptor<TaskPersistenceModel>())
+        let tasksByID = Dictionary(tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let blockModels = try modelContext.fetch(FetchDescriptor<TimeBlockPersistenceModel>())
+        let blocksByID = Dictionary(blockModels.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let currentBlocksByID = Dictionary(
+            currentData.timeBlocks.map { ($0.id, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+
+        try validateScheduleChangeIDs(batch)
+        return PreparedScheduleChanges(
+            updates: try preparedUpdates(batch, current: currentBlocksByID, persisted: blocksByID),
+            deletions: try preparedDeletions(batch, current: currentBlocksByID, persisted: blocksByID),
+            insertions: try preparedInsertions(batch, tasks: tasksByID, persisted: blocksByID)
+        )
+    }
+
+    func validateScheduleChangeIDs(_ batch: ScheduleChangeBatch) throws {
+        let updateIDs = batch.updatedTimeBlocks.map(\.id)
+        let deleteIDs = batch.deletedTimeBlockIDs
+        let insertIDs = batch.insertedTimeBlocks.map(\.id)
+        guard Set(updateIDs).count == updateIDs.count,
+              Set(deleteIDs).count == deleteIDs.count,
+              Set(insertIDs).count == insertIDs.count,
+              Set(updateIDs).isDisjoint(with: deleteIDs),
+              Set(updateIDs).isDisjoint(with: insertIDs),
+              Set(deleteIDs).isDisjoint(with: insertIDs)
+        else {
+            throw RepositoryError.invalidScheduleChange
+        }
+    }
+
+    func preparedUpdates(
+        _ batch: ScheduleChangeBatch,
+        current: [TimeBlockID: TimeBlock],
+        persisted: [UUID: TimeBlockPersistenceModel]
+    ) throws -> [(TimeBlockPersistenceModel, ScheduledInterval)] {
+        try batch.updatedTimeBlocks.map { update in
+            guard let existing = current[update.id],
+                  existing.taskID == update.taskID,
+                  isWithinPlanningPeriod(existing.interval, batch.planningPeriod),
+                  isWithinPlanningPeriod(update.interval, batch.planningPeriod),
+                  let model = persisted[update.id.rawValue],
+                  model.task.id == update.taskID.rawValue
+            else {
+                throw RepositoryError.invalidScheduleChange
+            }
+            return (model, update.interval)
+        }
+    }
+
+    func preparedDeletions(
+        _ batch: ScheduleChangeBatch,
+        current: [TimeBlockID: TimeBlock],
+        persisted: [UUID: TimeBlockPersistenceModel]
+    ) throws -> [TimeBlockPersistenceModel] {
+        try batch.deletedTimeBlockIDs.map { id in
+            guard let existing = current[id],
+                  isWithinPlanningPeriod(existing.interval, batch.planningPeriod),
+                  let model = persisted[id.rawValue]
+            else {
+                throw RepositoryError.invalidScheduleChange
+            }
+            return model
+        }
+    }
+
+    func preparedInsertions(
+        _ batch: ScheduleChangeBatch,
+        tasks: [UUID: TaskPersistenceModel],
+        persisted: [UUID: TimeBlockPersistenceModel]
+    ) throws -> [TimeBlockPersistenceModel] {
+        try batch.insertedTimeBlocks.map { timeBlock in
+            guard isWithinPlanningPeriod(timeBlock.interval, batch.planningPeriod),
+                  persisted[timeBlock.id.rawValue] == nil,
+                  let task = tasks[timeBlock.taskID.rawValue]
+            else {
+                throw RepositoryError.invalidScheduleChange
+            }
+            return try TimeBlockPersistenceModel(timeBlock: timeBlock, task: task)
+        }
+    }
+
+    func stageScheduleChanges(_ changes: PreparedScheduleChanges) {
+        for (model, interval) in changes.updates {
+            model.start = interval.start
+            model.end = interval.end
+        }
+        changes.deletions.forEach(modelContext.delete)
+        changes.insertions.forEach(modelContext.insert)
     }
 }

@@ -249,4 +249,6 @@ private actor FailingTaskRepository: TaskRepository {
     func timeBlocks(for taskID: TaskID) async throws -> [TimeBlock] { throw failure }
     func save(_ timeBlock: TimeBlock) async throws { throw failure }
     func deleteTimeBlock(id: TimeBlockID) async throws { throw failure }
+    func planningData() async throws -> PlanningRepositoryData { throw failure }
+    func applyScheduleChanges(_ batch: ScheduleChangeBatch) async throws { throw failure }
 }

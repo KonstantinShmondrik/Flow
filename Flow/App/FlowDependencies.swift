@@ -5,6 +5,7 @@ struct FlowDependencies: Sendable {
     let projectOperations: ProjectOperations
     let timeBlockOperations: TimeBlockOperations
     let dailyPlanOperations: DailyPlanOperations
+    let planningOperations: PlanningOperations
 
     init() throws {
         self.init(modelContainer: try FlowPersistence.makeContainer())
@@ -20,5 +21,6 @@ struct FlowDependencies: Sendable {
         )
         timeBlockOperations = TimeBlockOperations(repository: repository)
         dailyPlanOperations = DailyPlanOperations(repository: repository)
+        planningOperations = PlanningOperations(repository: repository)
     }
 }

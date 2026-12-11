@@ -31,8 +31,16 @@ import Testing
         interval: interval
     )
     let plan = try await dependencies.dailyPlanOperations.dailyPlan(for: date, calendar: calendar)
+    let planningRequest = PlanningRequest(
+        planningPeriod: interval,
+        availableIntervals: [interval],
+        calendar: calendar
+    )
+    let proposal = try await dependencies.planningOperations.generateProposal(for: planningRequest)
 
     #expect(try await dependencies.projectOperations.project(for: project.id) == project)
     #expect(plan.scheduledTasks.map(\.task.id) == [task.id])
     #expect(plan.scheduledTasks.first?.timeBlocks == [timeBlock])
+    #expect(proposal.proposal.retainedTimeBlocks.contains(where: { $0.id == timeBlock.id }))
+    #expect(proposal.proposal.newTimeBlocks.isEmpty)
 }
