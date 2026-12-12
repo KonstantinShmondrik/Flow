@@ -14,6 +14,15 @@ enum PlanningDateMath {
         calendar.date(from: DateComponents(year: date.year, month: date.month, day: date.day))
     }
 
+    static func dayInterval(for date: CalendarDate, calendar: Calendar) -> ScheduledInterval? {
+        guard let boundary = dateBoundary(date, calendar: calendar),
+              let day = calendar.dateInterval(of: .day, for: boundary)
+        else {
+            return nil
+        }
+        return try? ScheduledInterval(start: day.start, end: day.end)
+    }
+
     static func crossesPeriodBoundary(_ interval: ScheduledInterval, period: ScheduledInterval) -> Bool {
         interval.start < period.start && interval.end > period.start
             || interval.start < period.end && interval.end > period.end

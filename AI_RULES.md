@@ -204,6 +204,18 @@ Avoid:
 - business logic inside View bodies;
 - UIKit wrappers unless a real platform capability requires them.
 
+### Figma UI and UX Source of Truth
+
+The [Flow iOS — Today Figma file](https://www.figma.com/design/DbrbIOXfnmmvOKlxu1u8ss/Flow-iOS-—-Today?node-id=0-1) is the authoritative source for UI design and user interaction decisions.
+
+Before implementing or modifying UI, inspect the relevant Figma screens, components, flows, and Design System foundations. Follow the approved layout, spacing, typography, colors, components, icons, navigation, visual states, interactions, and user flows. Do not replace approved designs with personal interpretations or generic platform patterns.
+
+Do not invent screens, components, visual styles, icons, navigation, interaction states, or user behavior. An incomplete mockup is not permission to improvise. If a required detail is missing, or the design is ambiguous, incomplete, inconsistent, or contradictory, stop and ask the user. Identify what is missing or conflicting and what decision is needed. Do not silently choose an implementation or make assumptions that affect UI or UX. Minor technical details that do not change the approved design or experience may be handled independently.
+
+If implementation reveals a technical or platform constraint, explain the issue and propose alternatives. Do not change the approved design without explicit user approval; an approved design change must be reflected in Figma before or alongside implementation.
+
+Before considering UI work complete, compare the implementation with the relevant Figma designs and verify layout, typography, colors, spacing, icons, components, and interactions. Capture simulator screenshots or recordings as visual evidence when appropriate, following [Visual Verification Evidence](#visual-verification-evidence). Report any differences from Figma, and do not claim visual compliance without verification.
+
 ---
 
 ## 12. Testing

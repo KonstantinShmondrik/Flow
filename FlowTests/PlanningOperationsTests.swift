@@ -22,6 +22,23 @@ import Testing
     #expect(try await repository.timeBlocks(for: task.id).isEmpty)
 }
 
+@Test func planningOperationsUsesTheFullGregorianLocalDayAsPlanningWindow() async throws {
+    let container = try FlowPersistence.makeContainer(isStoredInMemoryOnly: true)
+    let repository = SwiftDataLocalRepositories(modelContainer: container)
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+    let date = try CalendarDate(year: 2026, month: 3, day: 8)
+
+    let review = try await PlanningOperations(repository: repository)
+        .generateProposal(for: date, calendar: calendar)
+    let expectedDay = try #require(PlanningDateMath.dayInterval(for: date, calendar: calendar))
+
+    #expect(review.request.planningPeriod.start == expectedDay.start)
+    #expect(review.request.planningPeriod.end == expectedDay.end)
+    #expect(review.request.availableIntervals == [review.request.planningPeriod])
+    #expect(review.request.planningPeriod.end.timeIntervalSince(review.request.planningPeriod.start) == 23 * 60 * 60)
+}
+
 @Test func planningOperationsAcceptPartialProposalAndApplyMixedChangesInOneBatch() async throws {
     let fixture = try await MixedScheduleFixture.make()
     let review = try await fixture.operations.generateProposal(for: fixture.request)

@@ -40,7 +40,8 @@ import Testing
 
     #expect(try await dependencies.projectOperations.project(for: project.id) == project)
     #expect(plan.scheduledTasks.map(\.task.id) == [task.id])
-    #expect(plan.scheduledTasks.first?.timeBlocks == [timeBlock])
+    #expect(plan.scheduledTasks.first?.timeBlocks.map(\.timeBlock.id) == [timeBlock.id])
+    #expect(plan.scheduledTasks.first?.timeBlocks.first?.visibleInterval == interval)
     #expect(proposal.proposal.retainedTimeBlocks.contains(where: { $0.id == timeBlock.id }))
     #expect(proposal.proposal.newTimeBlocks.isEmpty)
 }
