@@ -8,6 +8,10 @@ Flow is being developed to help users turn tasks, intentions, and constraints in
 
 🚧 Early development — Phase 3: Planning Engine
 
+## UI and UX Design
+
+[Flow iOS — Today in Figma](https://www.figma.com/design/DbrbIOXfnmmvOKlxu1u8ss/Flow-iOS-—-Today?node-id=0-1) is the authoritative source for UI design and user interaction decisions. See the [Figma implementation rules](AI_RULES.md#figma-ui-and-ux-source-of-truth).
+
 ## Vision
 
 Flow is designed to become an adaptive personal planning assistant rather than a traditional todo list.
