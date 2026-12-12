@@ -43,16 +43,12 @@ struct PlanView: View {
                         VStack(alignment: .leading, spacing: FlowSpacing.small) {
                             Text("Unscheduled")
                                 .font(FlowTypography.sectionTitle)
+                                .foregroundStyle(FlowColors.primaryText)
                                 .accessibilityAddTraits(.isHeader)
                             ForEach(plan.unscheduledTasks, id: \.id) { task in
-                                Button {
+                                FlowTaskRow(task: task, detail: nil) {
                                     _Concurrency.Task { await model.toggleCompletion(for: task) }
-                                } label: {
-                                    Label(task.title, systemImage: "circle")
-                                        .foregroundStyle(FlowColors.primaryText)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
                                 }
-                                .buttonStyle(.plain)
                             }
                         }
                     }
@@ -99,76 +95,77 @@ struct PlanView: View {
     @ViewBuilder
     private var proposalSection: some View {
         if let review = model.proposalReview {
-            VStack(alignment: .leading, spacing: FlowSpacing.medium) {
-                Text("Plan proposal")
-                    .font(FlowTypography.sectionTitle)
-                    .accessibilityAddTraits(.isHeader)
-                Text("Review the suggested changes before applying them.")
-                    .font(FlowTypography.body)
-                    .foregroundStyle(FlowColors.secondaryText)
+            FlowCard {
+                VStack(alignment: .leading, spacing: FlowSpacing.medium) {
+                    Text("Plan proposal")
+                        .font(FlowTypography.sectionTitle)
+                        .foregroundStyle(FlowColors.primaryText)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Review the suggested changes before applying them.")
+                        .font(FlowTypography.bodySecondary)
+                        .foregroundStyle(FlowColors.secondaryText)
 
-                ForEach(Array(review.proposal.newTimeBlocks.enumerated()), id: \.offset) { _, block in
-                    proposalRow(
-                        title: model.proposalTasks[block.taskID]?.title ?? "Task",
-                        detail: "New · \(timeRange(block.interval))"
-                    )
-                }
-                ForEach(Array(review.proposal.movedTimeBlocks.enumerated()), id: \.offset) { _, block in
-                    proposalRow(
-                        title: model.proposalTasks[block.taskID]?.title ?? "Task",
-                        detail: "Moved · \(timeRange(block.originalInterval)) → \(timeRange(block.proposedInterval))"
-                    )
-                }
-                ForEach(Array(review.proposal.unscheduledTasks.enumerated()), id: \.offset) { _, item in
-                    proposalRow(
-                        title: model.proposalTasks[item.taskID]?.title ?? "Task",
-                        detail: "Unscheduled · \(reasonText(item.reason))"
-                    )
-                }
-                if !review.proposal.replacedTimeBlocks.isEmpty {
-                    ForEach(review.proposal.replacedTimeBlocks, id: \.self) { blockID in
+                    ForEach(Array(review.proposal.newTimeBlocks.enumerated()), id: \.offset) { _, block in
                         proposalRow(
-                            title: model.title(forReplacedBlock: blockID) ?? "Scheduled task",
-                            detail: "Existing block replaced"
+                            title: model.proposalTasks[block.taskID]?.title ?? "Task",
+                            detail: "New · \(timeRange(block.interval))"
                         )
                     }
-                }
-                if !review.proposal.originalConflicts.isEmpty {
-                    Label(
-                        "\(review.proposal.originalConflicts.count) conflict(s) in the current schedule",
-                        systemImage: "exclamationmark.triangle"
-                    )
-                        .font(FlowTypography.caption)
-                        .foregroundStyle(FlowColors.secondaryText)
-                }
-                if !review.proposal.remainingConflicts.isEmpty {
-                    Label(
-                        "The proposal still contains \(review.proposal.remainingConflicts.count) conflict(s).",
-                        systemImage: "exclamationmark.triangle.fill"
-                    )
-                        .font(FlowTypography.body)
-                        .foregroundStyle(.orange)
-                }
-
-                HStack {
-                    Button("Reject") { model.rejectProposal() }
-                        .buttonStyle(.bordered)
-                    Button {
-                        _Concurrency.Task { await model.acceptProposal() }
-                    } label: {
-                        if model.isAcceptingProposal {
-                            ProgressView()
-                        } else {
-                            Text("Accept plan")
+                    ForEach(Array(review.proposal.movedTimeBlocks.enumerated()), id: \.offset) { _, block in
+                        proposalRow(
+                            title: model.proposalTasks[block.taskID]?.title ?? "Task",
+                            detail: "Moved · \(timeRange(block.originalInterval)) → "
+                                + timeRange(block.proposedInterval)
+                        )
+                    }
+                    ForEach(Array(review.proposal.unscheduledTasks.enumerated()), id: \.offset) { _, item in
+                        proposalRow(
+                            title: model.proposalTasks[item.taskID]?.title ?? "Task",
+                            detail: "Unscheduled · \(reasonText(item.reason))"
+                        )
+                    }
+                    if !review.proposal.replacedTimeBlocks.isEmpty {
+                        ForEach(review.proposal.replacedTimeBlocks, id: \.self) { blockID in
+                            proposalRow(
+                                title: model.title(forReplacedBlock: blockID) ?? "Scheduled task",
+                                detail: "Existing block replaced"
+                            )
                         }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(model.isAcceptingProposal || !review.proposal.remainingConflicts.isEmpty)
+                    if !review.proposal.originalConflicts.isEmpty {
+                        Label(
+                            "\(review.proposal.originalConflicts.count) conflict(s) in the current schedule",
+                            systemImage: "exclamationmark.triangle"
+                        )
+                            .font(FlowTypography.caption)
+                            .foregroundStyle(FlowColors.secondaryText)
+                    }
+                    if !review.proposal.remainingConflicts.isEmpty {
+                        Label(
+                            "The proposal still contains \(review.proposal.remainingConflicts.count) conflict(s).",
+                            systemImage: "exclamationmark.triangle.fill"
+                        )
+                            .font(FlowTypography.bodySecondary)
+                            .foregroundStyle(FlowColors.secondaryText)
+                    }
+
+                    HStack {
+                        Button("Reject") { model.rejectProposal() }
+                            .buttonStyle(.bordered)
+                        Button {
+                            _Concurrency.Task { await model.acceptProposal() }
+                        } label: {
+                            if model.isAcceptingProposal {
+                                ProgressView()
+                            } else {
+                                Text("Accept plan")
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(model.isAcceptingProposal || !review.proposal.remainingConflicts.isEmpty)
+                    }
                 }
             }
-            .padding(FlowSpacing.medium)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(FlowColors.surface, in: RoundedRectangle(cornerRadius: FlowSpacing.medium))
         } else {
             Button {
                 _Concurrency.Task { await model.generateProposal() }
@@ -187,7 +184,8 @@ struct PlanView: View {
     private func proposalRow(title: String, detail: String) -> some View {
         VStack(alignment: .leading, spacing: FlowSpacing.extraSmall) {
             Text(title)
-                .font(FlowTypography.body.weight(.medium))
+                .font(FlowTypography.labelMedium)
+                .foregroundStyle(FlowColors.primaryText)
             Text(detail)
                 .font(FlowTypography.caption)
                 .foregroundStyle(FlowColors.secondaryText)

@@ -30,7 +30,8 @@ private enum StartupState {
 }
 
 private struct RootTabView: View {
-    @State private var selection: AppTab = .today
+    @State private var selection: FlowTab = .today
+    @State private var isSettingsPresented = false
     @State private var todayModel: TodayViewModel
     @State private var planModel: PlanViewModel
 
@@ -40,32 +41,26 @@ private struct RootTabView: View {
     }
 
     var body: some View {
-        TabView(selection: $selection) {
-            Tab("Today", systemImage: "sun.max", value: .today) {
-                TodayView(model: todayModel)
-            }
-
-            Tab("Inbox", systemImage: "tray", value: .inbox) {
+        Group {
+            switch selection {
+            case .today:
+                TodayView(model: todayModel) { isSettingsPresented = true }
+            case .inbox:
                 PlaceholderDestinationView(title: "Inbox")
-            }
-
-            Tab("Plan", systemImage: "calendar", value: .plan) {
+            case .plan:
                 PlanView(model: planModel)
-            }
-
-            Tab("Projects", systemImage: "folder", value: .projects) {
+            case .projects:
                 PlaceholderDestinationView(title: "Projects")
-            }
-
-            Tab("AI", systemImage: "sparkles", value: .ai) {
+            case .ai:
                 PlaceholderDestinationView(title: "AI")
             }
-
-            Tab("Settings", systemImage: "gearshape", value: .settings) {
-                PlaceholderDestinationView(title: "Settings")
-            }
         }
-        .tint(FlowColors.accent)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            FlowTabBar(selection: $selection)
+                .padding(.horizontal, 18)
+                .padding(.top, FlowSpacing.small)
+                .padding(.bottom, FlowSpacing.small)
+        }
         .background(FlowColors.background.ignoresSafeArea())
         .task(id: selection) {
             switch selection {
@@ -73,20 +68,17 @@ private struct RootTabView: View {
                 await todayModel.load()
             case .plan:
                 await planModel.load()
-            case .inbox, .projects, .ai, .settings:
+            case .inbox, .projects, .ai:
                 break
             }
         }
+        .sheet(isPresented: $isSettingsPresented) {
+            PlaceholderDestinationView(title: "Settings")
+                .background(FlowColors.background.ignoresSafeArea())
+        }
+        .tint(FlowColors.sage)
+        .preferredColorScheme(.light)
     }
-}
-
-private enum AppTab: Hashable {
-    case today
-    case inbox
-    case plan
-    case projects
-    case ai
-    case settings
 }
 
 private struct PlaceholderDestinationView: View {

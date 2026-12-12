@@ -41,6 +41,10 @@
 		A10000000000000000000020 /* LocalPlanningDate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000028 /* LocalPlanningDate.swift */; };
 		A10000000000000000000021 /* DailyPlanTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000029 /* DailyPlanTimeline.swift */; };
 		A10000000000000000000022 /* FeaturePresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002A /* FeaturePresentationTests.swift */; };
+		B10000000000000000000001 /* FlowTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* FlowTabBar.swift */; };
+		B10000000000000000000002 /* FlowCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* FlowCard.swift */; };
+		B10000000000000000000003 /* FlowTaskRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* FlowTaskRow.swift */; };
+		B10000000000000000000004 /* FlowIcons.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* FlowIcons.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXBuildToolPlugin section */
@@ -120,6 +124,10 @@
 		A20000000000000000000028 /* LocalPlanningDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalPlanningDate.swift; sourceTree = "<group>"; };
 		A20000000000000000000029 /* DailyPlanTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPlanTimeline.swift; sourceTree = "<group>"; };
 		A2000000000000000000002A /* FeaturePresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeaturePresentationTests.swift; sourceTree = "<group>"; };
+		B20000000000000000000001 /* FlowTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowTabBar.swift; sourceTree = "<group>"; };
+		B20000000000000000000002 /* FlowCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowCard.swift; sourceTree = "<group>"; };
+		B20000000000000000000003 /* FlowTaskRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowTaskRow.swift; sourceTree = "<group>"; };
+		B20000000000000000000004 /* FlowIcons.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = FlowIcons.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -248,6 +256,10 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000004 /* FlowDesignTokens.swift */,
+				B20000000000000000000001 /* FlowTabBar.swift */,
+				B20000000000000000000002 /* FlowCard.swift */,
+				B20000000000000000000003 /* FlowTaskRow.swift */,
+				B20000000000000000000004 /* FlowIcons.xcassets */,
 			);
 			path = DesignSystem;
 			sourceTree = "<group>";
@@ -389,6 +401,7 @@
 		A30000000000000000000003 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
+				B10000000000000000000004 /* FlowIcons.xcassets in Resources */,
 			);
 		};
 		A30000000000000000000006 /* Resources */ = {
@@ -426,6 +439,9 @@
 				A1000000000000000000001F /* PlanViewModel.swift in Sources */,
 				A10000000000000000000020 /* LocalPlanningDate.swift in Sources */,
 				A10000000000000000000021 /* DailyPlanTimeline.swift in Sources */,
+				B10000000000000000000001 /* FlowTabBar.swift in Sources */,
+				B10000000000000000000002 /* FlowCard.swift in Sources */,
+				B10000000000000000000003 /* FlowTaskRow.swift in Sources */,
 			);
 		};
 		A30000000000000000000005 /* Sources */ = {

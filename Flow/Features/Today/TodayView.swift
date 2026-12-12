@@ -2,36 +2,31 @@ import SwiftUI
 
 struct TodayView: View {
     @Bindable var model: TodayViewModel
+    let onSettings: () -> Void
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: FlowSpacing.large) {
                 header
+
                 if model.isLoading && model.dailyPlan == nil {
                     ProgressView("Loading today")
                         .frame(maxWidth: .infinity, alignment: .center)
                 }
+
                 if let errorMessage = model.errorMessage {
                     errorState(errorMessage)
                 }
+
                 if let plan = model.dailyPlan {
-                    if plan.scheduledTasks.isEmpty && plan.completedScheduledTasks.isEmpty
-                        && plan.unscheduledTasks.isEmpty && plan.completedTasks.isEmpty {
-                        VStack(alignment: .leading, spacing: FlowSpacing.extraSmall) {
-                            Label("Nothing planned", systemImage: "sun.max")
-                                .font(FlowTypography.sectionTitle)
-                                .foregroundStyle(FlowColors.primaryText)
-                            Text("Your day is clear.")
-                                .font(FlowTypography.body)
-                                .foregroundStyle(FlowColors.secondaryText)
-                        }
-                    }
-                    scheduleSection(plan)
-                    taskSection(title: "To do", tasks: plan.unscheduledTasks, isCompleted: false)
-                    taskSection(title: "Completed", tasks: plan.completedTasks, isCompleted: true)
+                    daySection(plan)
+                    taskSection(plan)
+                    completedSection(plan)
                 }
             }
-            .padding(FlowSpacing.pageInset)
+            .padding(.horizontal, FlowSpacing.pageInset)
+            .padding(.top, FlowSpacing.medium)
+            .padding(.bottom, FlowSpacing.large)
             .frame(maxWidth: 720, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .top)
         }
@@ -40,57 +35,199 @@ struct TodayView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: FlowSpacing.extraSmall) {
-            Text("Today")
-                .font(FlowTypography.screenTitle)
-                .foregroundStyle(FlowColors.primaryText)
-                .accessibilityAddTraits(.isHeader)
-            if let date = model.dailyPlan?.date,
-               let value = LocalPlanningDate.date(for: date, calendar: LocalPlanningDate.calendar()) {
-                Text(value.formatted(date: .complete, time: .omitted))
-                    .font(FlowTypography.body)
+        HStack(alignment: .top, spacing: FlowSpacing.small) {
+            VStack(alignment: .leading, spacing: FlowSpacing.extraSmall) {
+                Text("Today")
+                    .font(FlowTypography.screenTitle)
+                    .foregroundStyle(FlowColors.primaryText)
+                    .accessibilityAddTraits(.isHeader)
+
+                if let date = model.dailyPlan?.date,
+                   let value = LocalPlanningDate.date(for: date, calendar: LocalPlanningDate.calendar()) {
+                    Text(value.formatted(date: .complete, time: .omitted))
+                        .font(FlowTypography.bodySecondary)
+                        .foregroundStyle(FlowColors.secondaryText)
+                }
+            }
+
+            Spacer(minLength: 0)
+
+            Button(action: onSettings) {
+                Image("Settings")
+                    .resizable()
+                    .renderingMode(.template)
+                    .scaledToFit()
+                    .frame(width: 24, height: 24)
                     .foregroundStyle(FlowColors.secondaryText)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Settings")
+        }
+    }
+
+    private func daySection(_ plan: DailyPlan) -> some View {
+        VStack(alignment: .leading, spacing: FlowSpacing.small) {
+            Text("YOUR DAY")
+                .font(FlowTypography.captionSmall)
+                .foregroundStyle(FlowColors.secondaryText)
+                .tracking(0.6)
+                .accessibilityAddTraits(.isHeader)
+
+            FlowCard {
+                VStack(alignment: .leading, spacing: FlowSpacing.medium) {
+                    if let summary = model.timeSummary {
+                        VStack(alignment: .leading, spacing: FlowSpacing.extraSmall) {
+                            Text("\(durationText(summary.planned)) planned")
+                                .font(.system(size: 26, weight: .semibold))
+                                .foregroundStyle(FlowColors.primaryText)
+
+                            Text("\(durationText(summary.leftOpen)) left open")
+                                .font(FlowTypography.caption)
+                                .foregroundStyle(FlowColors.secondaryText)
+
+                            progressBar(fraction: summary.plannedFraction)
+                        }
+                    }
+
+                    if !upcomingBlocks(for: plan).isEmpty {
+                        Rectangle()
+                            .fill(FlowColors.separator)
+                            .frame(height: 1)
+
+                        VStack(spacing: FlowSpacing.mediumLarge) {
+                            ForEach(Array(upcomingBlocks(for: plan).enumerated()), id: \.offset) { _, item in
+                                schedulePreviewRow(task: item.task, block: item.block)
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 
-    private func scheduleSection(_ plan: DailyPlan) -> some View {
-        VStack(alignment: .leading, spacing: FlowSpacing.medium) {
-            Text("Schedule")
-                .font(FlowTypography.sectionTitle)
+    private func progressBar(fraction: Double) -> some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Capsule().fill(FlowColors.sageSubtle)
+                Capsule()
+                    .fill(FlowColors.sage)
+                    .frame(width: geometry.size.width * min(max(fraction, 0), 1))
+            }
+        }
+        .frame(height: 4)
+        .accessibilityLabel("Day time planned")
+        .accessibilityValue("\(Int(min(max(fraction, 0), 1) * 100)) percent")
+    }
+
+    private func schedulePreviewRow(task: Task, block: DailyPlan.VisibleTimeBlock) -> some View {
+        HStack(spacing: FlowSpacing.smallMedium) {
+            Text(block.visibleInterval.start.formatted(date: .omitted, time: .shortened))
+                .font(FlowTypography.caption.weight(.semibold).monospacedDigit())
+                .foregroundStyle(FlowColors.secondaryText)
+                .frame(width: 44, alignment: .leading)
+
+            Text(task.title)
+                .font(FlowTypography.labelMedium)
                 .foregroundStyle(FlowColors.primaryText)
-                .accessibilityAddTraits(.isHeader)
-            DailyPlanTimeline(items: DailyPlanPresentation.timelineItems(from: plan)) { task in
-                _Concurrency.Task { await model.toggleCompletion(for: task) }
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            Text(durationText(block.visibleInterval.end.timeIntervalSince(block.visibleInterval.start)))
+                .font(FlowTypography.caption)
+                .foregroundStyle(FlowColors.secondaryText)
+                .lineLimit(1)
+        }
+    }
+
+    private func taskSection(_ plan: DailyPlan) -> some View {
+        let tasks = (plan.scheduledTasks.map(\.task) + plan.unscheduledTasks)
+            .sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
+
+        return VStack(alignment: .leading, spacing: FlowSpacing.small) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Tasks")
+                    .font(FlowTypography.sectionTitle)
+                    .foregroundStyle(FlowColors.primaryText)
+                    .accessibilityAddTraits(.isHeader)
+
+                Spacer()
+
+                Text("\(tasks.count)")
+                    .font(FlowTypography.caption)
+                    .foregroundStyle(FlowColors.secondaryText)
+            }
+
+            if tasks.isEmpty {
+                VStack(alignment: .leading, spacing: FlowSpacing.extraSmall) {
+                    Label("Nothing planned", systemImage: "sun.max")
+                        .font(FlowTypography.heading3)
+                        .foregroundStyle(FlowColors.primaryText)
+                    Text("Your day is clear.")
+                        .font(FlowTypography.bodySecondary)
+                        .foregroundStyle(FlowColors.secondaryText)
+                }
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(tasks, id: \.id) { task in
+                        FlowTaskRow(task: task, detail: nil) {
+                            _Concurrency.Task { await model.toggleCompletion(for: task) }
+                        }
+                        Rectangle()
+                            .fill(FlowColors.separator)
+                            .frame(height: 1)
+                    }
+                }
             }
         }
     }
 
     @ViewBuilder
-    private func taskSection(title: String, tasks: [Task], isCompleted: Bool) -> some View {
+    private func completedSection(_ plan: DailyPlan) -> some View {
+        let tasks = (plan.completedScheduledTasks.map(\.task) + plan.completedTasks)
+            .sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
+
         if !tasks.isEmpty {
             VStack(alignment: .leading, spacing: FlowSpacing.small) {
-                Text(title)
+                Text("Completed")
                     .font(FlowTypography.sectionTitle)
                     .foregroundStyle(FlowColors.primaryText)
                     .accessibilityAddTraits(.isHeader)
-                ForEach(tasks, id: \.id) { task in
-                    Button {
-                        _Concurrency.Task { await model.toggleCompletion(for: task) }
-                    } label: {
-                        Label(task.title, systemImage: isCompleted ? "checkmark.circle.fill" : "circle")
-                            .font(FlowTypography.body)
-                            .strikethrough(isCompleted)
-                            .foregroundStyle(isCompleted ? FlowColors.secondaryText : FlowColors.primaryText)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
+
+                VStack(spacing: 0) {
+                    ForEach(tasks, id: \.id) { task in
+                        FlowTaskRow(task: task, detail: nil) {
+                            _Concurrency.Task { await model.toggleCompletion(for: task) }
+                        }
+                        Rectangle()
+                            .fill(FlowColors.separator)
+                            .frame(height: 1)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(isCompleted ? "Mark \(task.title) incomplete" : "Mark \(task.title) complete")
-                    Divider()
                 }
             }
         }
+    }
+
+    private func upcomingBlocks(for plan: DailyPlan) -> [(task: Task, block: DailyPlan.VisibleTimeBlock)] {
+        Array(
+            plan.scheduledTasks
+                .flatMap { scheduledTask in
+                    scheduledTask.timeBlocks.map { (task: scheduledTask.task, block: $0) }
+                }
+                .sorted { $0.block.visibleInterval.start < $1.block.visibleInterval.start }
+                .prefix(2)
+        )
+    }
+
+    private func durationText(_ interval: TimeInterval) -> String {
+        let minutes = max(0, Int(interval / 60))
+        let hours = minutes / 60
+        let remainingMinutes = minutes % 60
+
+        if hours == 0 { return "\(remainingMinutes)m" }
+        if remainingMinutes == 0 { return "\(hours)h" }
+        return "\(hours)h \(remainingMinutes)m"
     }
 
     private func errorState(_ message: String) -> some View {
@@ -101,5 +238,6 @@ struct TodayView: View {
         } actions: {
             Button("Try again") { _Concurrency.Task { await model.load() } }
         }
+        .foregroundStyle(FlowColors.primaryText)
     }
 }

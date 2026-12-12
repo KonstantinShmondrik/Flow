@@ -52,7 +52,8 @@ struct DailyPlanTimeline: View {
                             onToggleCompletion?(task)
                         } label: {
                             HStack(alignment: .top, spacing: FlowSpacing.small) {
-                                Image(systemName: task.isCompleted ? "checkmark.circle.fill" : "circle")
+                                completionIcon(for: task)
+                                    .frame(width: 20, height: 20)
                                     .accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: FlowSpacing.extraSmall) {
                                     Text(task.title)
@@ -98,8 +99,24 @@ struct DailyPlanTimeline: View {
                         }
                     }
                 }
-                Divider()
+                Rectangle()
+                    .fill(FlowColors.separator)
+                    .frame(height: 1)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func completionIcon(for task: Task) -> some View {
+        if task.isCompleted {
+            Image(systemName: "checkmark.circle")
+                .foregroundStyle(FlowColors.sage)
+        } else {
+            Image("CompletionControl")
+                .resizable()
+                .renderingMode(.template)
+                .scaledToFit()
+                .foregroundStyle(FlowColors.secondaryText)
         }
     }
 }
