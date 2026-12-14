@@ -3,17 +3,27 @@ import SwiftData
 
 enum FlowPersistence {
     static func makeContainer(isStoredInMemoryOnly: Bool = false) throws -> ModelContainer {
-        let schema = Schema([
-            ProjectPersistenceModel.self,
-            TaskPersistenceModel.self,
-            TimeBlockPersistenceModel.self
-        ])
+        let schema = makeSchema()
         let configuration = ModelConfiguration(
             schema: schema,
             isStoredInMemoryOnly: isStoredInMemoryOnly
         )
 
         return try ModelContainer(for: schema, configurations: [configuration])
+    }
+
+    static func makeContainer(at storeURL: URL) throws -> ModelContainer {
+        let schema = makeSchema()
+        let configuration = ModelConfiguration(schema: schema, url: storeURL)
+        return try ModelContainer(for: schema, configurations: [configuration])
+    }
+
+    private static func makeSchema() -> Schema {
+        Schema([
+            ProjectPersistenceModel.self,
+            TaskPersistenceModel.self,
+            TimeBlockPersistenceModel.self
+        ])
     }
 }
 

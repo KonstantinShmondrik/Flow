@@ -160,6 +160,67 @@ import Testing
     #expect(try await TimeBlockOperations(repository: repository).timeBlocks(for: carriedForward.id).isEmpty)
 }
 
+@Test func carriedForwardTaskPreservesDatesAndExistingTimeBlock() async throws {
+    let container = try FlowPersistence.makeContainer(isStoredInMemoryOnly: true)
+    let repository = SwiftDataLocalRepositories(modelContainer: container)
+    let taskOperations = TaskOperations(repository: repository)
+    let timeBlockOperations = TimeBlockOperations(repository: repository)
+    let planOperations = DailyPlanOperations(repository: repository)
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(secondsFromGMT: 0))
+
+    let yesterday = try CalendarDate(year: 2026, month: 12, day: 11)
+    let today = try CalendarDate(year: 2026, month: 12, day: 12)
+    let dueDate = try CalendarDate(year: 2026, month: 12, day: 20)
+    let preferredDate = try CalendarDate(year: 2026, month: 12, day: 18)
+    let originalTask = try await taskOperations.createTask(
+        title: "Carry forward with details",
+        planningDate: yesterday,
+        dueDate: dueDate,
+        preferredTime: PreferredTime(date: preferredDate, period: .afternoon),
+        priority: .high,
+        estimatedDuration: .seconds(1_800),
+        notes: "Keep the original details",
+        schedulingPolicy: .fixed
+    )
+    let blockStart = try #require(calendar.date(from: DateComponents(
+        year: yesterday.year,
+        month: yesterday.month,
+        day: yesterday.day,
+        hour: 10
+    )))
+    let blockEnd = try #require(calendar.date(byAdding: .hour, value: 1, to: blockStart))
+    let originalInterval = try ScheduledInterval(start: blockStart, end: blockEnd)
+    let originalBlock = try await timeBlockOperations.createTimeBlock(
+        taskID: originalTask.id,
+        interval: originalInterval
+    )
+
+    let plan = try await planOperations.dailyPlan(for: today, calendar: calendar)
+
+    #expect(plan.unscheduledTasks == [originalTask])
+    #expect(plan.scheduledTasks.isEmpty)
+
+    let restoredTask = try #require(try await taskOperations.task(for: originalTask.id))
+    #expect(restoredTask.id == originalTask.id)
+    #expect(restoredTask.title == originalTask.title)
+    #expect(restoredTask.projectID == originalTask.projectID)
+    #expect(restoredTask.planningDate == yesterday)
+    #expect(restoredTask.dueDate == dueDate)
+    #expect(restoredTask.preferredTime == originalTask.preferredTime)
+    #expect(restoredTask.priority == originalTask.priority)
+    #expect(restoredTask.estimatedDuration == originalTask.estimatedDuration)
+    #expect(restoredTask.notes == originalTask.notes)
+    #expect(restoredTask.isCompleted == originalTask.isCompleted)
+    #expect(restoredTask.schedulingPolicy == originalTask.schedulingPolicy)
+    let restoredBlocks = try await timeBlockOperations.timeBlocks(for: originalTask.id)
+    #expect(restoredBlocks.count == 1)
+    let restoredBlock = try #require(restoredBlocks.first)
+    #expect(restoredBlock.id == originalBlock.id)
+    #expect(restoredBlock.taskID == originalBlock.taskID)
+    #expect(restoredBlock.interval == originalInterval)
+}
+
 @Test func explicitlyUpdatingPlanningDateMovesTaskToNewDay() async throws {
     let container = try FlowPersistence.makeContainer(isStoredInMemoryOnly: true)
     let repository = SwiftDataLocalRepositories(modelContainer: container)
