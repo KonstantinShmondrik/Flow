@@ -44,14 +44,26 @@ jobs:
       - name: Build and test Flow
         run: |
           set -o pipefail
+          result_bundle="$RUNNER_TEMP/FlowDerivedData/Logs/Test/Flow-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.xcresult"
+          mkdir -p "$(dirname "$result_bundle")"
           xcodebuild test \
             -project Flow.xcodeproj \
             -scheme Flow \
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2' \
             -derivedDataPath "$RUNNER_TEMP/FlowDerivedData" \
+            -resultBundlePath "$result_bundle" \
             -verbose \
             -skipPackagePluginValidation \
             CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/xcodebuild.log"
+
+      - name: Upload XCTest result bundle
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: xctest-results-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/FlowDerivedData/Logs/Test/Flow-${{ github.run_id }}-${{ github.run_attempt }}.xcresult
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Analyze Swift imports
         run: swiftlint analyze --compiler-log-path "$RUNNER_TEMP/xcodebuild.log" --reporter github-actions-logging
