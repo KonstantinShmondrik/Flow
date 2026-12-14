@@ -6,11 +6,17 @@ import Observation
 final class TodayViewModel {
     private let dailyPlanOperations: DailyPlanOperations
     private let taskOperations: TaskOperations
+    private let projectOperations: ProjectOperations
     private let calendar = LocalPlanningDate.calendar()
 
     private(set) var dailyPlan: DailyPlan?
+    private(set) var projects: [Project] = []
     private(set) var isLoading = false
+    private(set) var isLoadingProjects = false
+    private(set) var isSavingTask = false
     private(set) var errorMessage: String?
+    private(set) var projectErrorMessage: String?
+    private(set) var taskCreationErrorMessage: String?
 
     var timeSummary: TodayTimeSummary? {
         guard let dailyPlan else { return nil }
@@ -20,6 +26,7 @@ final class TodayViewModel {
     init(dependencies: FlowDependencies) {
         dailyPlanOperations = dependencies.dailyPlanOperations
         taskOperations = dependencies.taskOperations
+        projectOperations = dependencies.projectOperations
     }
 
     func load() async {
@@ -30,6 +37,7 @@ final class TodayViewModel {
                 throw DailyPlanError.dateCannotBeResolved
             }
             dailyPlan = try await dailyPlanOperations.dailyPlan(for: date, calendar: calendar)
+            await loadProjects()
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -42,6 +50,48 @@ final class TodayViewModel {
             await load()
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+
+    func loadProjects() async {
+        isLoadingProjects = true
+        projectErrorMessage = nil
+        defer { isLoadingProjects = false }
+        do {
+            projects = try await projectOperations.projects()
+        } catch {
+            projectErrorMessage = error.localizedDescription
+        }
+    }
+
+    func createTask(
+        title: String,
+        projectID: ProjectID?,
+        dueDate: CalendarDate?,
+        estimatedDuration: Duration?
+    ) async -> Bool {
+        guard let planningDate = dailyPlan?.date else {
+            taskCreationErrorMessage = DailyPlanError.dateCannotBeResolved.localizedDescription
+            return false
+        }
+
+        isSavingTask = true
+        taskCreationErrorMessage = nil
+        defer { isSavingTask = false }
+
+        do {
+            _ = try await taskOperations.createTask(
+                title: title,
+                projectID: projectID,
+                planningDate: planningDate,
+                dueDate: dueDate,
+                estimatedDuration: estimatedDuration
+            )
+            await load()
+            return true
+        } catch {
+            taskCreationErrorMessage = error.localizedDescription
+            return false
         }
     }
 }

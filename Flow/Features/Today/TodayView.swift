@@ -3,6 +3,7 @@ import SwiftUI
 struct TodayView: View {
     @Bindable var model: TodayViewModel
     let onSettings: () -> Void
+    @State private var isAddTaskPresented = false
 
     var body: some View {
         ScrollView {
@@ -31,6 +32,9 @@ struct TodayView: View {
             .frame(maxWidth: .infinity, alignment: .top)
         }
         .background(FlowColors.background)
+        .sheet(isPresented: $isAddTaskPresented) {
+            AddTaskSheet(model: model)
+        }
         .accessibilityIdentifier("today.screen")
     }
 
@@ -101,6 +105,14 @@ struct TodayView: View {
                                 schedulePreviewRow(task: item.task, block: item.block)
                             }
                         }
+                    } else {
+                        Rectangle()
+                            .fill(FlowColors.separator)
+                            .frame(height: 1)
+
+                        Text("No scheduled tasks")
+                            .font(FlowTypography.caption)
+                            .foregroundStyle(FlowColors.secondaryText)
                     }
                 }
             }
@@ -147,7 +159,7 @@ struct TodayView: View {
 
         return VStack(alignment: .leading, spacing: FlowSpacing.small) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Tasks")
+                Text("Today's tasks")
                     .font(FlowTypography.sectionTitle)
                     .foregroundStyle(FlowColors.primaryText)
                     .accessibilityAddTraits(.isHeader)
@@ -161,17 +173,17 @@ struct TodayView: View {
 
             if tasks.isEmpty {
                 VStack(alignment: .leading, spacing: FlowSpacing.extraSmall) {
-                    Label("Nothing planned", systemImage: "sun.max")
-                        .font(FlowTypography.heading3)
+                    Text("No tasks yet")
+                        .font(FlowTypography.sectionTitle)
                         .foregroundStyle(FlowColors.primaryText)
-                    Text("Your day is clear.")
-                        .font(FlowTypography.bodySecondary)
+                    Text("Add a task to start planning your day.")
+                        .font(FlowTypography.caption)
                         .foregroundStyle(FlowColors.secondaryText)
                 }
             } else {
                 VStack(spacing: 0) {
                     ForEach(tasks, id: \.id) { task in
-                        FlowTaskRow(task: task, detail: nil) {
+                        FlowTaskRow(task: task, detail: taskDetail(for: task)) {
                             _Concurrency.Task { await model.toggleCompletion(for: task) }
                         }
                         Rectangle()
@@ -180,7 +192,27 @@ struct TodayView: View {
                     }
                 }
             }
+
+            addTaskButton
         }
+    }
+
+    private var addTaskButton: some View {
+        Button { isAddTaskPresented = true } label: {
+            HStack(spacing: FlowSpacing.small) {
+                Text("+")
+                    .font(.system(size: 24, weight: .regular))
+                    .frame(width: 24, height: 32)
+                Text("Add task")
+                    .font(FlowTypography.bodySecondary)
+                Spacer()
+            }
+            .foregroundStyle(FlowColors.sage)
+            .frame(height: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("today.addTask")
     }
 
     @ViewBuilder
@@ -239,5 +271,28 @@ struct TodayView: View {
             Button("Try again") { _Concurrency.Task { await model.load() } }
         }
         .foregroundStyle(FlowColors.primaryText)
+    }
+}
+
+private extension TodayView {
+    func taskDetail(for task: Task) -> String? {
+        var details: [String] = []
+        if let projectID = task.projectID,
+           let project = model.projects.first(where: { $0.id == projectID }) {
+            details.append(project.name)
+        }
+        if let estimatedDuration = task.estimatedDuration {
+            let minutes = Int(estimatedDuration.components.seconds / 60)
+            let hours = minutes / 60
+            let remainingMinutes = abs(minutes % 60)
+            if hours == 0 {
+                details.append("\(minutes) min")
+            } else if remainingMinutes == 0 {
+                details.append("\(hours) hr")
+            } else {
+                details.append("\(hours) hr \(remainingMinutes) min")
+            }
+        }
+        return details.isEmpty ? nil : details.joined(separator: " · ")
     }
 }

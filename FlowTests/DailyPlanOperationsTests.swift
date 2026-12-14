@@ -120,3 +120,56 @@ import Testing
     #expect(plan.unscheduledTasks.isEmpty)
     #expect(plan.completedTasks.isEmpty)
 }
+
+@Test func planningDateIncludesTasksOnAssignedDayAndCarriesUnfinishedTasksForward() async throws {
+    let container = try FlowPersistence.makeContainer(isStoredInMemoryOnly: true)
+    let repository = SwiftDataLocalRepositories(modelContainer: container)
+    let taskOperations = TaskOperations(repository: repository)
+    let planOperations = DailyPlanOperations(repository: repository)
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(secondsFromGMT: 0))
+
+    let yesterday = try CalendarDate(year: 2026, month: 12, day: 11)
+    let today = try CalendarDate(year: 2026, month: 12, day: 12)
+    let tomorrow = try CalendarDate(year: 2026, month: 12, day: 13)
+    let assignedToday = try await taskOperations.createTask(title: "Today", planningDate: today)
+    let carriedForward = try await taskOperations.createTask(title: "Carry forward", planningDate: yesterday)
+    let future = try await taskOperations.createTask(title: "Future", planningDate: tomorrow)
+    let completedYesterday = try await taskOperations.createTask(
+        title: "Completed yesterday",
+        planningDate: yesterday
+    )
+    let completedToday = try await taskOperations.createTask(title: "Completed today", planningDate: today)
+    try await taskOperations.setCompletion(of: completedYesterday.id, to: true)
+    try await taskOperations.setCompletion(of: completedToday.id, to: true)
+
+    let yesterdayPlan = try await planOperations.dailyPlan(for: yesterday, calendar: calendar)
+    #expect(yesterdayPlan.unscheduledTasks.map(\.id) == [carriedForward.id])
+    #expect(yesterdayPlan.completedTasks.map(\.id) == [completedYesterday.id])
+
+    let todayPlan = try await planOperations.dailyPlan(for: today, calendar: calendar)
+    #expect(Set(todayPlan.unscheduledTasks.map(\.id)) == Set([assignedToday.id, carriedForward.id]))
+    #expect(todayPlan.completedTasks.map(\.id) == [completedToday.id])
+    #expect(!todayPlan.unscheduledTasks.contains(where: { $0.id == future.id }))
+
+    let restoredCarryForward = try #require(try await taskOperations.task(for: carriedForward.id))
+    #expect(restoredCarryForward.planningDate == yesterday)
+    #expect(restoredCarryForward.dueDate == nil)
+    #expect(restoredCarryForward.preferredTime == nil)
+    #expect(try await taskOperations.tasks().count == 5)
+    #expect(try await TimeBlockOperations(repository: repository).timeBlocks(for: carriedForward.id).isEmpty)
+}
+
+@Test func explicitlyUpdatingPlanningDateMovesTaskToNewDay() async throws {
+    let container = try FlowPersistence.makeContainer(isStoredInMemoryOnly: true)
+    let repository = SwiftDataLocalRepositories(modelContainer: container)
+    let taskOperations = TaskOperations(repository: repository)
+    let firstDate = try CalendarDate(year: 2026, month: 12, day: 12)
+    let nextDate = try CalendarDate(year: 2026, month: 12, day: 13)
+    var task = try await taskOperations.createTask(title: "Move me", planningDate: firstDate)
+
+    task.planningDate = nextDate
+    try await taskOperations.updateTask(task)
+
+    #expect(try await taskOperations.task(for: task.id)?.planningDate == nextDate)
+}

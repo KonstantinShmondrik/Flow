@@ -24,7 +24,7 @@ enum LocalPlanningDate {
         PlanningDateMath.dateBoundary(calendarDate, calendar: calendar)
     }
 
-    private static func makeCalendarDate(from date: Date, calendar: Calendar) -> CalendarDate? {
+    static func makeCalendarDate(from date: Date, calendar: Calendar) -> CalendarDate? {
         let components = calendar.dateComponents([.year, .month, .day], from: date)
         guard let year = components.year, let month = components.month, let day = components.day else {
             return nil

@@ -35,9 +35,11 @@ import Testing
     let projectModel = ProjectPersistenceModel(project: project)
     let dueDate = try CalendarDate(year: 2026, month: 11, day: 22)
     let preferredDate = try CalendarDate(year: 2026, month: 11, day: 23)
+    let planningDate = try CalendarDate(year: 2026, month: 11, day: 24)
     let task = Task(
         title: "Call the dentist",
         projectID: project.id,
+        planningDate: planningDate,
         dueDate: dueDate,
         preferredTime: PreferredTime(date: preferredDate, period: .morning),
         priority: .high,
@@ -69,6 +71,7 @@ import Testing
     #expect(restoredProjectModel.domainValue == project)
     #expect(restoredTask == task)
     #expect(restoredTask.projectID == project.id)
+    #expect(restoredTask.planningDate == planningDate)
     #expect(restoredTask.dueDate == dueDate)
     #expect(restoredTask.preferredTime == task.preferredTime)
     #expect(restoredTask.priority == .high)

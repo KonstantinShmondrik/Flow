@@ -54,7 +54,11 @@ struct DailyPlanOperations: Sendable {
                 return DailyPlan.VisibleTimeBlock(timeBlock: block, visibleInterval: visibleInterval)
             }
             let hasDatePreference = task.dueDate == date || task.preferredTime?.date == date
-            guard hasDatePreference || !dayTimeBlocks.isEmpty else { continue }
+            let isPlannedForDate = task.planningDate == date
+            let shouldCarryForward = !task.isCompleted && task.planningDate.map { $0 < date } == true
+            guard hasDatePreference || isPlannedForDate || shouldCarryForward || !dayTimeBlocks.isEmpty else {
+                continue
+            }
 
             if task.isCompleted {
                 if dayTimeBlocks.isEmpty {

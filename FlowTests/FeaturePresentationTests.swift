@@ -59,6 +59,34 @@ import Testing
     #expect(fullyOccupiedDay.plannedFraction == 1)
 }
 
+@MainActor
+@Test func todayTaskCreationPersistsAndAppearsAsUnscheduledOnReturn() async throws {
+    let container = try FlowPersistence.makeContainer(isStoredInMemoryOnly: true)
+    let dependencies = FlowDependencies(modelContainer: container)
+    let model = TodayViewModel(dependencies: dependencies)
+    await model.load()
+    let planningDate = try #require(model.dailyPlan?.date)
+
+    let created = await model.createTask(
+        title: "Call the dentist",
+        projectID: nil,
+        dueDate: nil,
+        estimatedDuration: .seconds(1_800)
+    )
+
+    #expect(created)
+    #expect(model.dailyPlan?.date == planningDate)
+    #expect(model.dailyPlan?.unscheduledTasks.map(\.title) == ["Call the dentist"])
+    #expect(model.dailyPlan?.freeIntervals.count == 1)
+    #expect(try await dependencies.timeBlockOperations.timeBlocks(for: try #require(
+        model.dailyPlan?.unscheduledTasks.first?.id
+    )).isEmpty)
+
+    let returnedModel = TodayViewModel(dependencies: dependencies)
+    await returnedModel.load()
+    #expect(returnedModel.dailyPlan?.unscheduledTasks.map(\.title) == ["Call the dentist"])
+}
+
 @Test func todayTimeSummaryUsesCalendarLengthAcrossDaylightSavingTime() throws {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = try #require(TimeZone(identifier: "Europe/Madrid"))

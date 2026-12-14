@@ -45,6 +45,8 @@
 		B10000000000000000000002 /* FlowCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* FlowCard.swift */; };
 		B10000000000000000000003 /* FlowTaskRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* FlowTaskRow.swift */; };
 		B10000000000000000000004 /* FlowIcons.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* FlowIcons.xcassets */; };
+		B10000000000000000000005 /* AddTaskSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000005 /* AddTaskSheet.swift */; };
+		B10000000000000000000006 /* AddTaskPlanningFields.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000006 /* AddTaskPlanningFields.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXBuildToolPlugin section */
@@ -128,6 +130,8 @@
 		B20000000000000000000002 /* FlowCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowCard.swift; sourceTree = "<group>"; };
 		B20000000000000000000003 /* FlowTaskRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowTaskRow.swift; sourceTree = "<group>"; };
 		B20000000000000000000004 /* FlowIcons.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = FlowIcons.xcassets; sourceTree = "<group>"; };
+		B20000000000000000000005 /* AddTaskSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTaskSheet.swift; sourceTree = "<group>"; };
+		B20000000000000000000006 /* AddTaskPlanningFields.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTaskPlanningFields.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -230,6 +234,8 @@
 			children = (
 				A20000000000000000000002 /* TodayView.swift */,
 				A20000000000000000000025 /* TodayViewModel.swift */,
+				B20000000000000000000005 /* AddTaskSheet.swift */,
+				B20000000000000000000006 /* AddTaskPlanningFields.swift */,
 			);
 			path = Today;
 			sourceTree = "<group>";
@@ -435,6 +441,8 @@
 				A1000000000000000000001A /* PlanningDateMath.swift in Sources */,
 				A1000000000000000000001B /* PlanningOperations.swift in Sources */,
 				A1000000000000000000001D /* TodayViewModel.swift in Sources */,
+				B10000000000000000000005 /* AddTaskSheet.swift in Sources */,
+				B10000000000000000000006 /* AddTaskPlanningFields.swift in Sources */,
 				A1000000000000000000001E /* PlanView.swift in Sources */,
 				A1000000000000000000001F /* PlanViewModel.swift in Sources */,
 				A10000000000000000000020 /* LocalPlanningDate.swift in Sources */,

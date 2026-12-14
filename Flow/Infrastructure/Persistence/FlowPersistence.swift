@@ -39,6 +39,9 @@ final class ProjectPersistenceModel {
 final class TaskPersistenceModel {
     var id: UUID
     var title: String
+    var planningDateYear: Int?
+    var planningDateMonth: Int?
+    var planningDateDay: Int?
     var dueDateYear: Int?
     var dueDateMonth: Int?
     var dueDateDay: Int?
@@ -69,6 +72,9 @@ final class TaskPersistenceModel {
 
         id = task.id.rawValue
         title = task.title
+        planningDateYear = task.planningDate?.year
+        planningDateMonth = task.planningDate?.month
+        planningDateDay = task.planningDate?.day
         dueDateYear = task.dueDate?.year
         dueDateMonth = task.dueDate?.month
         dueDateDay = task.dueDate?.day
@@ -92,6 +98,11 @@ final class TaskPersistenceModel {
     }
 
     func toDomain() throws -> Task {
+        let planningDate = try Self.decodeDate(
+            year: planningDateYear,
+            month: planningDateMonth,
+            day: planningDateDay
+        )
         let dueDate = try Self.decodeDate(year: dueDateYear, month: dueDateMonth, day: dueDateDay)
         let preferredDate = try Self.decodeDate(
             year: preferredDateYear,
@@ -126,6 +137,7 @@ final class TaskPersistenceModel {
             id: TaskID(rawValue: id),
             title: title,
             projectID: project.map { ProjectID(rawValue: $0.id) },
+            planningDate: planningDate,
             dueDate: dueDate,
             preferredTime: preferredTime,
             priority: try priority.map(Self.decodePriority),
@@ -138,6 +150,9 @@ final class TaskPersistenceModel {
 
     func update(from task: Task, project: ProjectPersistenceModel?) {
         title = task.title
+        planningDateYear = task.planningDate?.year
+        planningDateMonth = task.planningDate?.month
+        planningDateDay = task.planningDate?.day
         dueDateYear = task.dueDate?.year
         dueDateMonth = task.dueDate?.month
         dueDateDay = task.dueDate?.day

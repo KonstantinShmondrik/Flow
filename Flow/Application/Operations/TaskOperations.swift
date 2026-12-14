@@ -10,6 +10,7 @@ struct TaskOperations: Sendable {
     func createTask(
         title: String,
         projectID: ProjectID? = nil,
+        planningDate: CalendarDate? = nil,
         dueDate: CalendarDate? = nil,
         preferredTime: PreferredTime? = nil,
         priority: TaskPriority? = nil,
@@ -20,6 +21,7 @@ struct TaskOperations: Sendable {
         let task = Task(
             title: title,
             projectID: projectID,
+            planningDate: planningDate,
             dueDate: dueDate,
             preferredTime: preferredTime,
             priority: priority,

@@ -1,5 +1,5 @@
 /// A concrete date in the proleptic Gregorian calendar, with no time or timezone.
-struct CalendarDate: Equatable, Hashable, Sendable {
+struct CalendarDate: Comparable, Hashable, Sendable {
     let year: Int
     let month: Int
     let day: Int
@@ -15,6 +15,10 @@ struct CalendarDate: Equatable, Hashable, Sendable {
         self.year = year
         self.month = month
         self.day = day
+    }
+
+    static func < (lhs: CalendarDate, rhs: CalendarDate) -> Bool {
+        (lhs.year, lhs.month, lhs.day) < (rhs.year, rhs.month, rhs.day)
     }
 
     private static func days(in month: Int, year: Int) -> Int {
