@@ -30,6 +30,20 @@ struct PlanningOperations: Sendable {
         self.engine = engine
     }
 
+    func generateProposal(for date: CalendarDate, calendar: Calendar) async throws -> PlanProposalReview {
+        guard calendar.identifier == .gregorian else {
+            throw PlanningRequestError.calendarMustBeGregorian
+        }
+        guard let planningPeriod = PlanningDateMath.dayInterval(for: date, calendar: calendar) else {
+            throw PlanningRequestError.dateCannotBeResolved
+        }
+        return try await generateProposal(for: PlanningRequest(
+            planningPeriod: planningPeriod,
+            availableIntervals: [planningPeriod],
+            calendar: calendar
+        ))
+    }
+
     func generateProposal(for request: PlanningRequest) async throws -> PlanProposalReview {
         let data = try await repository.planningData()
         let expectedState = ExpectedPlanningState(data: data, planningPeriod: request.planningPeriod)
@@ -113,4 +127,9 @@ struct PlanningOperations: Sendable {
                 && left.proposedInterval == right.proposedInterval
         }
     }
+}
+
+enum PlanningRequestError: Error, Equatable, Sendable {
+    case calendarMustBeGregorian
+    case dateCannotBeResolved
 }

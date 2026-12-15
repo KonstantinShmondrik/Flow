@@ -40,6 +40,7 @@ struct Task: Equatable, Sendable {
     let id: TaskID
     var title: String
     var projectID: ProjectID?
+    var planningDate: CalendarDate?
     var dueDate: CalendarDate?
     var preferredTime: PreferredTime?
     var priority: TaskPriority?
@@ -56,6 +57,7 @@ struct Task: Equatable, Sendable {
         id: TaskID = TaskID(),
         title: String,
         projectID: ProjectID? = nil,
+        planningDate: CalendarDate? = nil,
         dueDate: CalendarDate? = nil,
         preferredTime: PreferredTime? = nil,
         priority: TaskPriority? = nil,
@@ -67,6 +69,7 @@ struct Task: Equatable, Sendable {
         self.id = id
         self.title = title
         self.projectID = projectID
+        self.planningDate = planningDate
         self.dueDate = dueDate
         self.preferredTime = preferredTime
         self.priority = priority

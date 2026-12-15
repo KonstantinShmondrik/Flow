@@ -42,6 +42,17 @@ scheduled time only when it has an associated TimeBlock. All TimeBlocks
 associated with a Task follow its policy; TimeBlock has no independent
 policy or override.
 
+### Task planning date
+
+`Task.planningDate` is the optional calendar day on which the user included
+the Task in a daily plan. It is distinct from `dueDate` and
+`preferredTime.date`, and assigning it does not create a TimeBlock. When the
+Application builds a `DailyPlan`, an incomplete Task with a planning date
+earlier than the selected day appears as unscheduled for that day. This is a
+read-model rule: it does not mutate the stored planning date at day rollover.
+Completed Tasks are not carried forward. An explicit user move changes the
+planning date.
+
 ### Fixed commitments
 
 Appointments, meetings, scheduled calls, and similar commitments are

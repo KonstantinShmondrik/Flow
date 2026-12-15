@@ -227,6 +227,14 @@ of truth. The Planning Engine produces a temporary `PlanProposal`. A
 proposal does not modify persisted data, must be validated, and requires
 explicit user acceptance before its changes are applied.
 
+A Task may have an optional `planningDate`, which records the day the user
+included it in a daily plan. It is independent of the due date and preferred
+time and does not create a TimeBlock. An incomplete Task whose planning date
+is earlier than the day being viewed appears as unscheduled in that day's
+Today read model; this carry-forward does not change the stored planning date.
+Completed Tasks are not carried forward. Explicitly moving a Task to another
+day updates its planning date.
+
 ---
 
 ## 10. AI Architecture

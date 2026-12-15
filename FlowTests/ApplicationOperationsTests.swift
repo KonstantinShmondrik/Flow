@@ -14,6 +14,7 @@ import Testing
     let task = try await operations.createTask(
         title: "Call the dentist",
         projectID: project.id,
+        planningDate: dueDate,
         dueDate: dueDate,
         preferredTime: preferredTime,
         priority: .high,
@@ -23,6 +24,7 @@ import Testing
     )
 
     #expect(task.title == "Call the dentist")
+    #expect(task.planningDate == dueDate)
     #expect(task.schedulingPolicy == .fixed)
     #expect(try await operations.task(for: task.id) == task)
     #expect(try await operations.tasks() == [task])

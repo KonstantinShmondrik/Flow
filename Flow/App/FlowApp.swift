@@ -15,8 +15,8 @@ struct FlowApp: App {
     var body: some Scene {
         WindowGroup {
             switch startupState {
-            case .ready:
-                RootTabView()
+            case let .ready(dependencies):
+                RootTabView(dependencies: dependencies)
             case let .failed(message):
                 StartupFailureView(message: message)
             }
@@ -30,46 +30,55 @@ private enum StartupState {
 }
 
 private struct RootTabView: View {
-    @State private var selection: AppTab = .today
+    @State private var selection: FlowTab = .today
+    @State private var isSettingsPresented = false
+    @State private var todayModel: TodayViewModel
+    @State private var planModel: PlanViewModel
+
+    init(dependencies: FlowDependencies) {
+        _todayModel = State(initialValue: TodayViewModel(dependencies: dependencies))
+        _planModel = State(initialValue: PlanViewModel(dependencies: dependencies))
+    }
 
     var body: some View {
-        TabView(selection: $selection) {
-            Tab("Today", systemImage: "sun.max", value: .today) {
-                TodayView()
-            }
-
-            Tab("Inbox", systemImage: "tray", value: .inbox) {
+        Group {
+            switch selection {
+            case .today:
+                TodayView(model: todayModel) { isSettingsPresented = true }
+            case .inbox:
                 PlaceholderDestinationView(title: "Inbox")
-            }
-
-            Tab("Plan", systemImage: "calendar", value: .plan) {
-                PlaceholderDestinationView(title: "Plan")
-            }
-
-            Tab("Projects", systemImage: "folder", value: .projects) {
+            case .plan:
+                PlanView(model: planModel)
+            case .projects:
                 PlaceholderDestinationView(title: "Projects")
-            }
-
-            Tab("AI", systemImage: "sparkles", value: .ai) {
+            case .ai:
                 PlaceholderDestinationView(title: "AI")
             }
-
-            Tab("Settings", systemImage: "gearshape", value: .settings) {
-                PlaceholderDestinationView(title: "Settings")
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            FlowTabBar(selection: $selection)
+                .padding(.horizontal, 18)
+                .padding(.top, FlowSpacing.small)
+                .padding(.bottom, FlowSpacing.small)
+        }
+        .background(FlowColors.background.ignoresSafeArea())
+        .task(id: selection) {
+            switch selection {
+            case .today:
+                await todayModel.load()
+            case .plan:
+                await planModel.load()
+            case .inbox, .projects, .ai:
+                break
             }
         }
-        .tint(FlowColors.accent)
-        .background(FlowColors.background.ignoresSafeArea())
+        .sheet(isPresented: $isSettingsPresented) {
+            PlaceholderDestinationView(title: "Settings")
+                .background(FlowColors.background.ignoresSafeArea())
+        }
+        .tint(FlowColors.sage)
+        .preferredColorScheme(.light)
     }
-}
-
-private enum AppTab: Hashable {
-    case today
-    case inbox
-    case plan
-    case projects
-    case ai
-    case settings
 }
 
 private struct PlaceholderDestinationView: View {
