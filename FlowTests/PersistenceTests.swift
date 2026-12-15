@@ -154,8 +154,14 @@ import Testing
     #expect(try context.fetch(FetchDescriptor<TimeBlockPersistenceModel>()).isEmpty)
 }
 
-private enum PrePlanningDateSchema {
+private enum PrePlanningDateSchema: VersionedSchema {
     // These model declarations mirror FlowPersistence.swift at cecb87a, before the three planningDate columns existed.
+    static let versionIdentifier = Schema.Version(1, 0, 0)
+
+    static var models: [any PersistentModel.Type] {
+        [ProjectPersistenceModel.self, TaskPersistenceModel.self, TimeBlockPersistenceModel.self]
+    }
+
     @Model
     final class ProjectPersistenceModel {
         var id: UUID
@@ -265,11 +271,7 @@ private enum PrePlanningDateSchema {
     }
 
     static func createStore(at storeURL: URL) throws -> ExpectedData {
-        let schema = Schema([
-            ProjectPersistenceModel.self,
-            TaskPersistenceModel.self,
-            TimeBlockPersistenceModel.self
-        ])
+        let schema = Schema(versionedSchema: Self.self)
         let configuration = ModelConfiguration(schema: schema, url: storeURL)
         let container = try ModelContainer(for: schema, configurations: [configuration])
         let context = ModelContext(container)
